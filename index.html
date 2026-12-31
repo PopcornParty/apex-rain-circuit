@@ -259,7 +259,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && (racePhase === 'countdown' || racePhase === 'racing')) setPaused(!paused);
 });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-addEventListener('blur',()=>{for(const k in keys) keys[k]=false; for(const k in touch) touch[k]=false; if (racePhase === 'countdown' || racePhase === 'racing') setPaused(true);});
+addEventListener('blur',()=>{ if (racePhase === 'countdown' || racePhase === 'racing') setPaused(true); });
 document.querySelectorAll('.touchbtn').forEach(b => {
   const k = b.dataset.key;
   const on = e => { e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch{} touch[k] = true; b.classList.add('active'); };
@@ -269,13 +269,22 @@ document.querySelectorAll('.touchbtn').forEach(b => {
 });
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const raceOverlay = document.querySelector('#raceOverlay'), raceTitle = document.querySelector('#raceTitle'), raceCopy = document.querySelector('#raceCopy'), raceTime = document.querySelector('#raceTime'), resultLine = document.querySelector('#resultLine'), pauseAction = document.querySelector('#pauseAction');
+function clearDrivingInput() {
+  for (const k in keys) keys[k] = false;
+  for (const k in touch) touch[k] = false;
+  document.querySelectorAll('.touchbtn').forEach(b => b.classList.remove('active'));
+}
 function setPaused(value) {
   paused = !!value;
+  if (paused) clearDrivingInput();
   pauseAction.textContent = paused ? 'RESUME' : 'PAUSE';
   document.querySelector('#status').textContent = paused ? 'Paused · tap Resume' : (racePhase === 'countdown' ? 'Get ready…' : 'Racing');
 }
 pauseAction.addEventListener('click', () => {
   if (racePhase === 'countdown' || racePhase === 'racing') setPaused(!paused);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && (racePhase === 'countdown' || racePhase === 'racing')) setPaused(true);
 });
 function showRacePanel(title, copy, button, time = '', result = '') {
   raceOverlay.style.display = 'grid'; raceTitle.textContent = title; raceCopy.textContent = copy;
@@ -349,7 +358,7 @@ function reset() {
   pl.pos = curve.getPointAt(pl.prog);
   const t = curve.getTangentAt(pl.prog);
   pl.yaw = Math.atan2(-t.x, -t.z); pl.spd = 0; pl.steer = 0; pl.off = 0; pl.lateral = 0;
-  car.position.copy(pl.pos); car.rotation.y = pl.yaw;
+  car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const clock = new THREE.Clock(); let acc = 0, toast = 0;
