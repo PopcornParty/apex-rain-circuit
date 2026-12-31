@@ -187,7 +187,8 @@ loader.load('./assets/formula-racer.glb', (gltf) => {
   carTemplate = gltf.scene;
   carTemplate.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   carTemplate.scale.setScalar(0.95);
-  carTemplate.rotation.y = 0;
+  // The supplied GLB faces +Z; the driving rig's forward axis is -Z.
+  carTemplate.rotation.y = Math.PI;
   document.querySelector('#status').textContent = 'Ready';
   spawnCars();
 }, undefined, (err) => {
@@ -220,7 +221,7 @@ function spawnCars() {
     scene.add(aiGroup);
     const off = ((i % 3) - 1) * 1.4, pr = startU - (Math.floor(i / 3) + 1) * 0.012;
     const pos = tp(pr, off), tn = curve.getTangentAt((pr + 1) % 1);
-    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 1, off, skill: 0.82 + (i % 3) * 0.04, finished: false, finishTime: null });
+    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 0, off, skill: 0.82 + (i % 3) * 0.04, finished: false, finishTime: null });
   }
   car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
   raceAction.disabled = false;
@@ -284,7 +285,7 @@ function resetRacePositions() {
   car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
   ais.forEach((a, i) => {
     const pr = (startU - (Math.floor(i / 3) + 1) * 0.012 + 1) % 1, off = ((i % 3) - 1) * 1.4, p = tp(pr, off), t = curve.getTangentAt(pr);
-    a.pos.copy(p); a.prog = pr; a.prev = pr; a.lap = 1; a.spd = 0; a.steer = 0; a.off = off; a.yaw = Math.atan2(-t.x, -t.z); a.finished = false; a.finishTime = null;
+    a.pos.copy(p); a.prog = pr; a.prev = pr; a.lap = 0; a.spd = 0; a.steer = 0; a.off = off; a.yaw = Math.atan2(-t.x, -t.z); a.finished = false; a.finishTime = null;
     a.mesh.position.set(p.x, 0.025, p.z); a.mesh.rotation.y = a.yaw;
   });
 }
@@ -297,10 +298,10 @@ function startRace() {
 function finishRace() {
   racePhase = 'finished';
   pauseAction.style.display = 'none';
-  const order = [{prog:pl.prog,lap:pl.lap,me:true,finished:true,finishTime:raceElapsed}, ...ais.map(a=>({prog:a.prog,lap:a.lap,finished:a.finished,finishTime:a.finishTime}))].sort((a,b)=> {
+  const order = [{...pl,me:true,finished:true,finishTime:raceElapsed}, ...ais].sort((a,b)=> {
     if (a.finished && b.finished) return a.finishTime - b.finishTime;
     if (a.finished !== b.finished) return a.finished ? -1 : 1;
-    return (b.lap+b.prog)-(a.lap+a.prog);
+    return raceDistance(b) - raceDistance(a);
   });
   const place = order.findIndex(x=>x.me)+1;
   const mins = Math.floor(raceElapsed / 60), secs = Math.floor(raceElapsed % 60);
@@ -312,14 +313,24 @@ function onStart(e) {
   if (racePhase === 'grid' || racePhase === 'finished') startRace();
 }
 raceAction.addEventListener('click', onStart);
-function near(pos) {
+function near(pos, hintU) {
+  // Search around the car's previous progress, not the whole circuit. This avoids
+  // snapping to a nearby but different section of a tight bend.
   let best = 1e9, bi = 0;
-  for (let i = 0; i < N; i++) {
+  const center = Math.round((((hintU % 1) + 1) % 1) * N) % N;
+  const radius = 60;
+  for (let offset = -radius; offset <= radius; offset++) {
+    const i = (center + offset + N) % N;
     const dx = pos.x - C[i].x, dz = pos.z - C[i].z, d = dx * dx + dz * dz;
     if (d < best) { best = d; bi = i; }
   }
   const u = bi / N, p = C[bi], t = curve.getTangentAt(u), nx = -t.z, nz = t.x;
   return { u, dist: Math.sqrt(best), lat: (pos.x - p.x) * nx + (pos.z - p.z) * nz, tan: t };
+}
+function raceDistance(state) {
+  // Signed distance from the start line; grid cars behind the line are negative.
+  const progressFromLine = ((state.prog - startU) % 1 + 1) % 1;
+  return (state.lap - 1) + progressFromLine;
 }
 function reset() {
   pl.pos = curve.getPointAt(pl.prog);
@@ -343,8 +354,8 @@ function stepPl(dt) {
   pl.lateral = clamp(pl.lateral + (-pl.steer * pl.spd * 0.8 - pl.lateral * (3.2 + pl.spd * 0.04)) * dt, -pl.spd * 0.4, pl.spd * 0.4);
   pl.pos.x += (-Math.sin(pl.yaw) * pl.spd + Math.cos(pl.yaw) * pl.lateral) * dt;
   pl.pos.z += (-Math.cos(pl.yaw) * pl.spd - Math.sin(pl.yaw) * pl.lateral) * dt;
-  const tr = near(pl.pos); pl.prev = pl.prog; pl.prog = tr.u;
-  if (pl.prev > 0.88 && pl.prog < 0.12 && pl.spd > 4) {
+  const tr = near(pl.pos, pl.prog); pl.prev = pl.prog; pl.prog = tr.u;
+  if (pl.prev < startU && pl.prog >= startU && pl.spd > 4) {
     pl.lap++; if (pl.lap > 3) finishRace();
   }
   if (Math.abs(tr.lat) > rHalf - 0.6) {
@@ -368,10 +379,10 @@ function stepAI(ai, dt) {
   const ac = ai.spd < ts ? 15 : -22; ai.spd = clamp(ai.spd + ac * dt, 0, ts);
   const sa = ai.steer * 0.32 * (1 - 0.3 * ai.spd / 80); ai.yaw += (-ai.spd / 3.2 * Math.tan(sa)) * dt;
   ai.pos.x += -Math.sin(ai.yaw) * ai.spd * dt; ai.pos.z += -Math.cos(ai.yaw) * ai.spd * dt;
-  const tr = near(ai.pos); ai.prev = ai.prog; ai.prog = tr.u;
-  if (ai.prev > 0.88 && ai.prog < 0.12) {
+  const tr = near(ai.pos, ai.prog); ai.prev = ai.prog; ai.prog = tr.u;
+  if (ai.prev < startU && ai.prog >= startU) {
     ai.lap++;
-    if (ai.lap > 3) { ai.finished = true; ai.finishTime = raceElapsed; ai.spd = 0; ai.mesh.position.set(ai.pos.x, 0.025, ai.pos.z); ai.mesh.rotation.y = ai.yaw; return; }
+    if (ai.lap >= 3) { ai.finished = true; ai.finishTime = raceElapsed; ai.spd = 0; ai.mesh.position.set(ai.pos.x, 0.025, ai.pos.z); ai.mesh.rotation.y = ai.yaw; return; }
   }
   const p = curve.getPointAt(tr.u), t = tr.tan, nx = -t.z, nz = t.x;
   if (Math.abs(tr.lat) > rHalf - 0.9) { ai.pos.x -= nx * Math.sign(tr.lat) * 0.2; ai.pos.z -= nz * Math.sign(tr.lat) * 0.2; ai.spd *= 0.99; }
@@ -408,10 +419,10 @@ function frame() {
   camera.position.lerp(des, 0.15); camera.lookAt(look);
 
   if (racePhase === 'racing') {
-    const ord = [{ prog: pl.prog, lap: pl.lap, me: true, finished: false }, ...ais.map(a => ({ prog: a.prog, lap: a.lap, finished: a.finished, finishTime: a.finishTime }))].sort((a, b) => {
+    const ord = [{ ...pl, me: true, finished: false }, ...ais].sort((a, b) => {
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
       if (a.finished !== b.finished) return a.finished ? -1 : 1;
-      return (b.lap + b.prog) - (a.lap + a.prog);
+      return raceDistance(b) - raceDistance(a);
     });
     const place = ord.findIndex(x => x.me) + 1;
     document.querySelector('#position').textContent = `P${place}`;
