@@ -19,8 +19,8 @@
 #help{position:fixed;right:12px;top:12px;background:#091420ee;border:1px solid #ffffff12;border-radius:6px;padding:7px 9px;color:#98a8b4;font-size:8px;line-height:1.5;z-index:10}
 #status{position:fixed;bottom:12px;left:12px;font-size:8px;color:#6a8090;background:#091420ee;padding:6px 8px;border-radius:4px;z-index:10}
 #touch{display:none;position:fixed;inset:auto 8px 10px;justify-content:space-between;align-items:end;pointer-events:none;z-index:10}
-.pad{display:flex;gap:6px}.touchbtn{pointer-events:auto;width:52px;height:52px;border-radius:11px;border:1px solid #ffffff30;background:#0b1826cc;color:white;font-size:15px;font-weight:800;touch-action:none}
-.touchbtn.gas{height:72px;background:#0a6250cc}.touchbtn.brake{height:72px;background:#882020cc}
+.pad{display:flex;gap:6px}.touchbtn{pointer-events:auto;min-width:64px;height:58px;padding:0 12px;border-radius:13px;border:1px solid #ffffff35;background:linear-gradient(180deg,#243747ee,#0b1826ee);color:#fff;font-size:12px;font-weight:900;letter-spacing:.08em;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 5px 16px #0008;}\n.touchbtn.active{transform:translateY(2px);filter:brightness(1.2);}
+.touchbtn.gas{height:76px;min-width:76px;background:linear-gradient(180deg,#159b78,#07513f);border-color:#45d9b1}.touchbtn.brake{height:76px;min-width:76px;background:linear-gradient(180deg,#bd443e,#70201f);border-color:#ef8179}
 @media(max-width:680px){#help{display:none}#touch{display:flex}#bottom{bottom:92px}#status{bottom:88px}#hud{top:38px;left:6px}.panel{min-width:56px;padding:4px 6px}}
 </style>
 </head>
@@ -35,7 +35,7 @@
 <div id="help">W/↑ gas · S/↓ brake<br>A/D steer · C cam<br>R reset · Esc pause</div>
 <div id="bottom"><div><div class="unit">SPEED</div><div><span id="speed">000</span> <span class="unit">KM/H</span></div></div><div id="gear">1</div><div><div class="unit">RPM</div><div class="dash"><i id="rpm"></i></div></div></div>
 <div id="status">Practice</div>
-<div id="touch"><div class="pad"><button class="touchbtn" data-key="left">◀</button><button class="touchbtn" data-key="right">▶</button></div><div class="pad"><button class="touchbtn brake" data-key="brake">BRK</button><button class="touchbtn gas" data-key="gas">GAS</button></div></div>
+<div id="touch"><div class="pad"><button class="touchbtn" type="button" data-key="left" aria-label="Steer left">LEFT</button><button class="touchbtn" type="button" data-key="right" aria-label="Steer right">RIGHT</button></div><div class="pad"><button class="touchbtn brake" type="button" data-key="brake" aria-label="Brake">BRAKE</button><button class="touchbtn gas" type="button" data-key="gas" aria-label="Accelerate">GO</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -64,7 +64,9 @@ sun.shadow.camera.left = -140; sun.shadow.camera.right = 140;
 sun.shadow.camera.top = 140; sun.shadow.camera.bottom = -140;
 sun.shadow.bias = -0.0005;
 scene.add(sun);
-scene.add(new THREE.DirectionalLight(0x5a88a8, 0.35).position.set(40, 18, -45));
+const fillLight = new THREE.DirectionalLight(0x5a88a8, 0.35);
+fillLight.position.set(40, 18, -45);
+scene.add(fillLight);
 
 const mat = (c, r=0.6, m=0.1) => new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m});
 const grass = mat(0x243c30, 0.88);
@@ -146,7 +148,7 @@ function cm(geo,m,x,y,z,rx=0,ry=0,rz=0){
   const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz);
   o.castShadow=true; o.receiveShadow=true; car.add(o); return o;
 }
-cm(new THREE.ConeGeometry(.72,4.0,6), body, 0,.5,0, Math.PI/2,0,0).scale.set(1.12,1,.55);
+cm(new THREE.ConeGeometry(.72,4.0,6), body, 0,.5,0, -Math.PI/2,0,0).scale.set(1.12,1,.55);
 cm(new THREE.BoxGeometry(1.22,.3,2.2), carbon, 0,.64,0);
 cm(new THREE.BoxGeometry(.38,.22,1.25), carbon, -0.76,.62,.12);
 cm(new THREE.BoxGeometry(.38,.22,1.25), carbon, 0.76,.62,.12);
@@ -192,11 +194,11 @@ car.position.copy(pl.pos); car.position.y=.025; car.rotation.y=pl.yaw;
 
 const cols=[0x1648a0,0xe0e2e8,0xd09018,0x542888,0x106858,0xb83048];
 const ais=[];
-for(let i=0;i<5;i++){
+for(let i=0;i<11;i++){
   const b=car.clone(true);
   b.traverse(o=>{ if(o.isMesh && o.material===body) o.material=mat(cols[i%cols.length],.24,.28); });
   scene.add(b);
-  const off=((i%3)-1)*1.3, pr=startU-(Math.floor(i/3)+1)*.009;
+  const off=((i%3)-1)*1.5, pr=startU-(Math.floor(i/3)+1)*.018;
   const pos=tp(pr,off), tn=curve.getTangentAt((pr+1)%1);
   ais.push({mesh:b, pos, yaw:Math.atan2(-tn.x,-tn.z), spd:0, steer:0, prog:(pr+1)%1, prev:(pr+1)%1, lap:1, off, skill:.86+(i%2)*.05});
 }
@@ -209,12 +211,13 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape') paused=!paused;
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('blur',()=>{for(const k in keys) keys[k]=false; for(const k in touch) touch[k]=false;});
 document.querySelectorAll('.touchbtn').forEach(b=>{
   const k=b.dataset.key;
-  const on=e=>{e.preventDefault(); touch[k]=true;};
-  const off=e=>{e.preventDefault(); touch[k]=false;};
+  const on=e=>{e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch{} touch[k]=true; b.classList.add('active');};
+  const off=e=>{e.preventDefault(); touch[k]=false; b.classList.remove('active');};
   b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off);
-  b.addEventListener('pointercancel',off); b.addEventListener('pointerleave',off);
+  b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off);
 });
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function near(pos){
