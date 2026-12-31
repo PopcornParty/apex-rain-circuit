@@ -33,7 +33,6 @@
 #credit{position:fixed;bottom:4px;right:8px;font-size:7px;color:#4a5a68;z-index:10}
 @media(max-width:680px){#help{display:none}#touch{display:flex}#bottom{bottom:92px}#status{bottom:88px}#hud{top:38px;left:6px}.panel{min-width:56px;padding:4px 6px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="view"></div>
@@ -155,48 +154,18 @@ for(let i=0;i<38;i++){
 
 let carTemplate = null;
 const loader = new GLTFLoader();
-function makeFallbackFormulaCar() {
-  const g = new THREE.Group();
-  const bodyMat = mat(0xd92332, 0.28, 0.55), darkMat = mat(0x101820, 0.42, 0.25), rubber = mat(0x090b0e, 0.92);
-  const add = (geo, material, x, y, z) => { const m = new THREE.Mesh(geo, material); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-  add(new THREE.BoxGeometry(1.45,0.22,2.65), bodyMat, 0,0.34,0);
-  add(new THREE.BoxGeometry(0.48,0.2,2.0), bodyMat, 0,0.48,-0.35);
-  add(new THREE.BoxGeometry(0.68,0.3,0.82), darkMat, 0,0.57,0.12);
-  add(new THREE.ConeGeometry(0.42,1.45,4), bodyMat, 0,0.34,-1.78).rotation.x = -Math.PI/2;
-  add(new THREE.BoxGeometry(2.0,0.12,0.22), darkMat, 0,0.62,1.22);
-  add(new THREE.BoxGeometry(1.9,0.12,0.2), bodyMat, 0,0.82,1.12);
-  for (const x of [-0.82,0.82]) for (const z of [-0.88,0.92]) {
-    const w = add(new THREE.CylinderGeometry(0.34,0.34,0.22,20), rubber, x,0.31,z);
-    w.rotation.z = Math.PI/2;
-    const hub = add(new THREE.CylinderGeometry(0.14,0.14,0.235,16), darkMat, x,0.31,z);
-    hub.rotation.z = Math.PI/2;
-  }
-  return g;
-}
-let carLoadFinished = false;
-function finishCarLoad(model, label) {
-  if (carLoadFinished) return;
-  carLoadFinished = true;
-  carTemplate = model;
-  carTemplate.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  carTemplate.scale.setScalar(0.95);
-  carTemplate.rotation.y = Math.PI;
-  document.querySelector('#status').textContent = label;
-  spawnCars();
-}
-const carLoadTimeout = setTimeout(() => {
-  if (!carLoadFinished) {
-    console.warn('Formula model timed out; using built-in fallback car.');
-    finishCarLoad(makeFallbackFormulaCar(), 'Fallback car loaded');
-  }
-}, 9000);
 loader.load('https://models.vinish.dev/racing/formula-racer.glb', (gltf) => {
-  clearTimeout(carLoadTimeout);
-  finishCarLoad(gltf.scene, 'Practice');
+  carTemplate = gltf.scene;
+  carTemplate.traverse(o => {
+    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
+  carTemplate.scale.setScalar(0.95);
+  carTemplate.rotation.y = 0;
+  document.querySelector('#status').textContent = 'Ready';
+  spawnCars();
 }, undefined, (err) => {
-  clearTimeout(carLoadTimeout);
-  console.error('External Formula model failed to load:', err);
-  finishCarLoad(makeFallbackFormulaCar(), 'Fallback car loaded');
+  document.querySelector('#status').textContent = 'Car load failed';
+  console.error(err);
 });
 
 const car = new THREE.Group(); scene.add(car);
@@ -205,7 +174,7 @@ function spawnCars() {
   if (!carTemplate) return;
   const pModel = carTemplate.clone();
   car.add(pModel);
-  const cols = [0x1648a0, 0xe0e2e8, 0xd09018, 0x542888, 0x106858];
+  const cols = [0x1648a0, 0xe0e2e8, 0xd09018, 0x542888, 0x106858, 0xb83048, 0x1a8a40, 0xc06020, 0x404860, 0x802040, 0x208080];
   for (let i = 0; i < 11; i++) {
     const aiModel = carTemplate.clone();
     aiModel.traverse(o => {
@@ -217,9 +186,9 @@ function spawnCars() {
     const aiGroup = new THREE.Group();
     aiGroup.add(aiModel);
     scene.add(aiGroup);
-    const off = ((i % 3) - 1) * 1.5, pr = startU - (Math.floor(i / 3) + 1) * 0.018;
+    const off = ((i % 3) - 1) * 1.4, pr = startU - (Math.floor(i / 3) + 1) * 0.012;
     const pos = tp(pr, off), tn = curve.getTangentAt((pr + 1) % 1);
-    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 1, off, skill: 0.86 + (i % 2) * 0.05 });
+    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 1, off, skill: 0.82 + (i % 3) * 0.04 });
   }
   car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
 }
@@ -236,10 +205,10 @@ const rain = new THREE.Points(rG, new THREE.PointsMaterial({ color: 0xa8b8c8, si
 scene.add(rain);
 
 const keys = {}, touch = {}; let cam = 0, paused = false;
-let racePhase = 'grid', countdown = 0, raceElapsed = 0, raceStart = 0;
+let racePhase = 'grid', countdown = 0, raceElapsed = 0;
 const startU = 0.035, tLen = curve.getLength(), rHalf = 7.4;
 function tp(u, off = 0) { const p = curve.getPointAt((u + 1) % 1), t = curve.getTangentAt((u + 1) % 1); return p.add(new THREE.Vector3(-t.z, 0, t.x).multiplyScalar(off)); }
-const pl = { pos: curve.getPointAt(startU), yaw: 0, spd: 0, steer: 0, prog: startU, prev: startU, lap: 1, off: 0 };
+const pl = { pos: curve.getPointAt(startU), yaw: 0, spd: 0, steer: 0, prog: startU, prev: startU, lap: 1, off: 0, lateral: 0 };
 const st = curve.getTangentAt(startU); pl.yaw = Math.atan2(-st.x, -st.z);
 
 addEventListener('keydown', e => {
@@ -271,7 +240,7 @@ function resetRacePositions() {
   const t = curve.getTangentAt(startU); pl.yaw = Math.atan2(-t.x, -t.z);
   car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
   ais.forEach((a, i) => {
-    const pr = (startU - (Math.floor(i / 3) + 1) * 0.018 + 1) % 1, off = ((i % 3) - 1) * 1.5, p = tp(pr, off), t = curve.getTangentAt(pr);
+    const pr = (startU - (Math.floor(i / 3) + 1) * 0.012 + 1) % 1, off = ((i % 3) - 1) * 1.4, p = tp(pr, off), t = curve.getTangentAt(pr);
     a.pos.copy(p); a.prog = pr; a.prev = pr; a.lap = 1; a.spd = 0; a.steer = 0; a.off = off; a.yaw = Math.atan2(-t.x, -t.z);
     a.mesh.position.set(p.x, 0.025, p.z); a.mesh.rotation.y = a.yaw;
   });
@@ -307,42 +276,48 @@ function reset() {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const clock = new THREE.Clock(); let acc = 0, toast = 0;
 function stepPl(dt) {
+  if (racePhase !== 'racing') return;
   const thr = (keys.w || keys.arrowup || touch.gas) ? 1 : 0, brk = (keys.s || keys.arrowdown || touch.brake) ? 1 : 0;
   const l = keys.a || keys.arrowleft || touch.left, r = keys.d || keys.arrowright || touch.right;
   const si = (r ? 1 : 0) - (l ? 1 : 0);
-  pl.steer += (si - pl.steer) * Math.min(1, dt * 7.5);
-  const drag = 0.0024 * pl.spd * pl.spd, eng = thr * (24 * (1 - pl.spd / 90));
-  pl.spd = clamp(pl.spd + (eng - brk * 38 - (keys[' '] ? 12 : 0) - drag) * dt, 0, 82);
-  const speedFactor = clamp(pl.spd / 82, 0, 1), sa = pl.steer * 0.38 * (1 - 0.4 * speedFactor);
-  pl.yaw += (-pl.spd / 3.1 * Math.tan(sa)) * dt;
-  pl.lateral = clamp(pl.lateral + (-pl.steer * pl.spd * 0.9 - pl.lateral * (3.5 + speedFactor * 3.5)) * dt, -pl.spd * 0.42, pl.spd * 0.42);
-  pl.pos.x += (-Math.sin(pl.yaw) * pl.spd + Math.cos(pl.yaw) * pl.lateral) * dt; pl.pos.z += (-Math.cos(pl.yaw) * pl.spd - Math.sin(pl.yaw) * pl.lateral) * dt;
+  pl.steer += (si - pl.steer) * Math.min(1, dt * 6.5);
+  const grip = Math.max(0.35, 1 - Math.abs(pl.steer) * 0.25 - pl.off * 0.4);
+  const drag = 0.0022 * pl.spd * pl.spd, eng = thr * (22 * (1 - pl.spd / 88)) * grip;
+  pl.spd = clamp(pl.spd + (eng - brk * 36 * grip - (keys[' '] ? 10 : 0) - drag) * dt, 0, 80);
+  const sa = pl.steer * 0.36 * (1 - 0.38 * clamp(pl.spd / 80, 0, 1)) * grip;
+  pl.yaw += (-pl.spd / 3.2 * Math.tan(sa)) * dt;
+  pl.lateral = clamp(pl.lateral + (-pl.steer * pl.spd * 0.8 - pl.lateral * (3.2 + pl.spd * 0.04)) * dt, -pl.spd * 0.4, pl.spd * 0.4);
+  pl.pos.x += (-Math.sin(pl.yaw) * pl.spd + Math.cos(pl.yaw) * pl.lateral) * dt;
+  pl.pos.z += (-Math.cos(pl.yaw) * pl.spd - Math.sin(pl.yaw) * pl.lateral) * dt;
   const tr = near(pl.pos); pl.prev = pl.prog; pl.prog = tr.u;
-  if (pl.prev > 0.88 && pl.prog < 0.12 && pl.spd > 4) { pl.lap++; if (pl.lap > 3) finishRace(); }
+  if (pl.prev > 0.88 && pl.prog < 0.12 && pl.spd > 4) {
+    pl.lap++; if (pl.lap > 3) finishRace();
+  }
   if (Math.abs(tr.lat) > rHalf - 0.6) {
-    pl.off = Math.min(1, pl.off + dt * 1.4);
-    pl.spd = Math.max(0, pl.spd - (8 + pl.spd * 0.1) * dt);
+    pl.off = Math.min(1, pl.off + dt * 1.3);
+    pl.spd = Math.max(0, pl.spd - (7 + pl.spd * 0.09) * dt);
     const p = curve.getPointAt(tr.u), nx = -tr.tan.z, nz = tr.tan.x;
     const ex = Math.abs(tr.lat) - (rHalf - 0.6);
-    pl.pos.x -= nx * Math.sign(tr.lat) * ex * 0.16; pl.pos.z -= nz * Math.sign(tr.lat) * ex * 0.16;
+    pl.pos.x -= nx * Math.sign(tr.lat) * ex * 0.14; pl.pos.z -= nz * Math.sign(tr.lat) * ex * 0.14;
   } else pl.off = Math.max(0, pl.off - dt);
   if (tr.dist > 16) { reset(); document.querySelector('#status').textContent = 'Recovered'; toast = 1; }
   car.position.set(pl.pos.x, 0.025, pl.pos.z); car.rotation.y = pl.yaw;
 }
 function stepAI(ai, dt) {
+  if (racePhase !== 'racing') return;
   const ld = 9 + ai.spd * 0.18, tu = (ai.prog + ld / tLen) % 1, tg = tp(tu, ai.off);
   const dx = tg.x - ai.pos.x, dz = tg.z - ai.pos.z, des = Math.atan2(-dx, -dz), err = wrap(des - ai.yaw);
-  ai.steer = clamp(-err * 1.4, -1, 1);
+  ai.steer = clamp(-err * 1.3, -1, 1);
   const ah = curve.getTangentAt((ai.prog + 0.012) % 1), hr = curve.getTangentAt(ai.prog);
   const bend = Math.acos(clamp(hr.dot(ah), -1, 1));
-  const ts = clamp(76 - bend * 90, 32, 76) * ai.skill;
-  const ac = ai.spd < ts ? 16 : -24; ai.spd = clamp(ai.spd + ac * dt, 0, ts);
-  const sa = ai.steer * 0.34 * (1 - 0.32 * ai.spd / 82); ai.yaw += (-ai.spd / 3.15 * Math.tan(sa)) * dt;
+  const ts = clamp(74 - bend * 85, 30, 74) * ai.skill;
+  const ac = ai.spd < ts ? 15 : -22; ai.spd = clamp(ai.spd + ac * dt, 0, ts);
+  const sa = ai.steer * 0.32 * (1 - 0.3 * ai.spd / 80); ai.yaw += (-ai.spd / 3.2 * Math.tan(sa)) * dt;
   ai.pos.x += -Math.sin(ai.yaw) * ai.spd * dt; ai.pos.z += -Math.cos(ai.yaw) * ai.spd * dt;
   const tr = near(ai.pos); ai.prev = ai.prog; ai.prog = tr.u;
   if (ai.prev > 0.88 && ai.prog < 0.12) ai.lap++;
   const p = curve.getPointAt(tr.u), t = tr.tan, nx = -t.z, nz = t.x;
-  if (Math.abs(tr.lat) > rHalf - 0.9) { ai.pos.x -= nx * Math.sign(tr.lat) * 0.22; ai.pos.z -= nz * Math.sign(tr.lat) * 0.22; ai.spd *= 0.99; }
+  if (Math.abs(tr.lat) > rHalf - 0.9) { ai.pos.x -= nx * Math.sign(tr.lat) * 0.2; ai.pos.z -= nz * Math.sign(tr.lat) * 0.2; ai.spd *= 0.99; }
   if (tr.dist > 12) { ai.pos.copy(tp(tr.u, ai.off)); ai.yaw = Math.atan2(-t.x, -t.z); ai.spd *= 0.6; }
   ai.mesh.position.set(ai.pos.x, 0.025, ai.pos.z); ai.mesh.rotation.y = ai.yaw;
 }
@@ -350,23 +325,15 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
   if (racePhase === 'countdown') {
-    countdown -= dt; raceTime.textContent = countdown <= 0 ? 'GO!' : String(Math.max(1, Math.ceil(countdown)));
-    if (countdown <= 0) { racePhase = 'racing'; raceStart = performance.now(); raceOverlay.style.display = 'none'; document.querySelector('#status').textContent = 'RACE ON'; }
-  } else if (racePhase === 'racing' && !paused && carTemplate) {
-    raceElapsed = (performance.now() - raceStart) / 1000;
-    acc += dt; const fix = 1 / 120; let n = 0;
-    while (acc >= fix && n++ < 8) {
-      stepPl(fix); for (const a of ais) stepAI(a, fix);
-      for (const a of ais) {
-        const dx = pl.pos.x - a.pos.x, dz = pl.pos.z - a.pos.z, d = Math.hypot(dx, dz);
-        if (d > 0 && d < 2.15) {
-          const push = (2.15 - d) * 0.5, nx = dx / d, nz = dz / d;
-          pl.pos.x += nx * push; pl.pos.z += nz * push; a.pos.x -= nx * push; a.pos.z -= nz * push;
-          pl.spd *= 0.985; a.spd *= 0.99;
-        }
-      }
-      acc -= fix;
-    }
+    countdown -= dt;
+    const n = Math.ceil(countdown);
+    if (n > 0) raceTime.textContent = String(n);
+    else { raceOverlay.style.display = 'none'; racePhase = 'racing'; raceElapsed = 0; }
+  }
+  if (racePhase === 'racing') raceElapsed += dt;
+  if (!paused && carTemplate && racePhase === 'racing') {
+    acc += dt; const fix = 1 / 80; let n = 0;
+    while (acc >= fix && n++ < 4) { stepPl(fix); for (const a of ais) stepAI(a, fix); acc -= fix; }
   }
   const rp = rain.geometry.attributes.position.array;
   for (let i = 0; i < rN; i++) {
@@ -383,17 +350,18 @@ function frame() {
   look.applyAxisAngle(new THREE.Vector3(0, 1, 0), pl.yaw).add(p);
   camera.position.lerp(des, 0.15); camera.lookAt(look);
 
-  const ord = [{ prog: pl.prog, lap: pl.lap, me: true }, ...ais.map(a => ({ prog: a.prog, lap: a.lap }))].sort((a, b) => (b.lap + b.prog) - (a.lap + a.prog));
-  const place = ord.findIndex(x => x.me) + 1;
-  document.querySelector('#position').textContent = `P${place}`;
-  document.querySelector('#speed').textContent = String(Math.round(pl.spd * 3.6)).padStart(3, '0');
-  document.querySelector('#rpm').style.width = (16 + (pl.spd / 82) * 70) + '%';
-  document.querySelector('#gear').textContent = String(Math.max(1, Math.min(6, Math.floor(pl.spd / 13) + 1)));
-  document.querySelector('#lap').textContent = Math.min(pl.lap, 3) + '/3';
-  if (toast > 0) toast -= dt;
-  else if (pl.off > 0.2) document.querySelector('#status').textContent = 'Off';
-  else if (racePhase === 'countdown') document.querySelector('#status').textContent = 'Starting grid';
-  else if (carTemplate) document.querySelector('#status').textContent = paused ? 'Paused' : racePhase === 'racing' ? 'Race in progress' : racePhase === 'finished' ? 'Finished' : 'Starting grid';
+  if (racePhase === 'racing') {
+    const ord = [{ prog: pl.prog, lap: pl.lap, me: true }, ...ais.map(a => ({ prog: a.prog, lap: a.lap }))].sort((a, b) => (b.lap + b.prog) - (a.lap + a.prog));
+    const place = ord.findIndex(x => x.me) + 1;
+    document.querySelector('#position').textContent = `P${place}`;
+    document.querySelector('#speed').textContent = String(Math.round(pl.spd * 3.6)).padStart(3, '0');
+    document.querySelector('#rpm').style.width = (16 + (pl.spd / 80) * 70) + '%';
+    document.querySelector('#gear').textContent = String(Math.max(1, Math.min(6, Math.floor(pl.spd / 13) + 1)));
+    document.querySelector('#lap').textContent = Math.min(pl.lap, 3) + '/3';
+    if (toast > 0) toast -= dt;
+    else if (pl.off > 0.2) document.querySelector('#status').textContent = 'Off';
+    else document.querySelector('#status').textContent = paused ? 'Paused' : 'Racing';
+  }
 
   renderer.render(scene, camera);
 }
