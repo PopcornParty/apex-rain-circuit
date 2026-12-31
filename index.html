@@ -33,6 +33,7 @@
 #credit{position:fixed;bottom:4px;right:8px;font-size:7px;color:#4a5a68;z-index:10}
 @media(max-width:680px){#help{display:none}#touch{display:flex}#bottom{bottom:92px}#status{bottom:88px}#hud{top:38px;left:6px}.panel{min-width:56px;padding:4px 6px}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="view"></div>
@@ -154,18 +155,48 @@ for(let i=0;i<38;i++){
 
 let carTemplate = null;
 const loader = new GLTFLoader();
-loader.load('https://models.vinish.dev/racing/formula-racer.glb', (gltf) => {
-  carTemplate = gltf.scene;
-  carTemplate.traverse(o => {
-    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
-  });
+function makeFallbackFormulaCar() {
+  const g = new THREE.Group();
+  const bodyMat = mat(0xd92332, 0.28, 0.55), darkMat = mat(0x101820, 0.42, 0.25), rubber = mat(0x090b0e, 0.92);
+  const add = (geo, material, x, y, z) => { const m = new THREE.Mesh(geo, material); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  add(new THREE.BoxGeometry(1.45,0.22,2.65), bodyMat, 0,0.34,0);
+  add(new THREE.BoxGeometry(0.48,0.2,2.0), bodyMat, 0,0.48,-0.35);
+  add(new THREE.BoxGeometry(0.68,0.3,0.82), darkMat, 0,0.57,0.12);
+  add(new THREE.ConeGeometry(0.42,1.45,4), bodyMat, 0,0.34,-1.78).rotation.x = -Math.PI/2;
+  add(new THREE.BoxGeometry(2.0,0.12,0.22), darkMat, 0,0.62,1.22);
+  add(new THREE.BoxGeometry(1.9,0.12,0.2), bodyMat, 0,0.82,1.12);
+  for (const x of [-0.82,0.82]) for (const z of [-0.88,0.92]) {
+    const w = add(new THREE.CylinderGeometry(0.34,0.34,0.22,20), rubber, x,0.31,z);
+    w.rotation.z = Math.PI/2;
+    const hub = add(new THREE.CylinderGeometry(0.14,0.14,0.235,16), darkMat, x,0.31,z);
+    hub.rotation.z = Math.PI/2;
+  }
+  return g;
+}
+let carLoadFinished = false;
+function finishCarLoad(model, label) {
+  if (carLoadFinished) return;
+  carLoadFinished = true;
+  carTemplate = model;
+  carTemplate.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   carTemplate.scale.setScalar(0.95);
   carTemplate.rotation.y = Math.PI;
-  document.querySelector('#status').textContent = 'Practice';
+  document.querySelector('#status').textContent = label;
   spawnCars();
+}
+const carLoadTimeout = setTimeout(() => {
+  if (!carLoadFinished) {
+    console.warn('Formula model timed out; using built-in fallback car.');
+    finishCarLoad(makeFallbackFormulaCar(), 'Fallback car loaded');
+  }
+}, 9000);
+loader.load('https://models.vinish.dev/racing/formula-racer.glb', (gltf) => {
+  clearTimeout(carLoadTimeout);
+  finishCarLoad(gltf.scene, 'Practice');
 }, undefined, (err) => {
-  document.querySelector('#status').textContent = 'Car load failed';
-  console.error(err);
+  clearTimeout(carLoadTimeout);
+  console.error('External Formula model failed to load:', err);
+  finishCarLoad(makeFallbackFormulaCar(), 'Fallback car loaded');
 });
 
 const car = new THREE.Group(); scene.add(car);
