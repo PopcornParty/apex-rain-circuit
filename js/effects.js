@@ -2,11 +2,11 @@ import * as THREE from 'three';
 
 export function createEnvironment(trackData, quality) {
   const group = new THREE.Group();
-  const treeCount = quality === 'high' ? 8000 : quality === 'med' ? 4000 : 1500;
+  const treeCount = quality === 'high' ? 1500 : quality === 'med' ? 800 : 350;
 
   // Instanced trees
-  const trunkGeo = new THREE.CylinderGeometry(0.3, 0.4, 3, 6);
-  const leafGeo = new THREE.ConeGeometry(1.8, 4, 6);
+  const trunkGeo = new THREE.CylinderGeometry(0.22, 0.28, 2.4, 6);
+  const leafGeo = new THREE.ConeGeometry(1.35, 3.2, 6);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d2817, roughness: 0.9 });
   const leafMat = new THREE.MeshStandardMaterial({ color: 0x1a4d2e, roughness: 0.8 });
 
@@ -23,7 +23,7 @@ export function createEnvironment(trackData, quality) {
     const point = curve.getPointAt(t);
     const tangent = curve.getTangentAt(t);
     const side = new THREE.Vector3().crossVectors(tangent, new THREE.Vector3(0,1,0)).normalize();
-    const offset = (Math.random() > 0.5 ? 1 : -1) * (trackData.width / 2 + 8 + Math.random() * 25);
+    const offset = (Math.random() > 0.5 ? 1 : -1) * (trackData.width / 2 + 24 + Math.random() * 35);
     const pos = point.clone().add(side.multiplyScalar(offset));
     pos.y = 0;
 
@@ -33,7 +33,7 @@ export function createEnvironment(trackData, quality) {
     dummy.updateMatrix();
     trunkInst.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.y = 2.5;
+    dummy.position.y = 2.0;
     dummy.scale.multiplyScalar(1.2);
     dummy.updateMatrix();
     leafInst.setMatrixAt(i, dummy.matrix);
