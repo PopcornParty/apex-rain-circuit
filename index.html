@@ -6,79 +6,79 @@
 <title>APEX RAIN CIRCUIT</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,Arial}
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0a1018;color:#eef4f8}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#081018;color:#eef4f8}
 #view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-#brand{position:fixed;top:16px;left:18px;letter-spacing:.2em;font-weight:900;font-size:14px;z-index:10;text-shadow:0 1px 4px #000}
+#brand{position:fixed;top:14px;left:16px;letter-spacing:.18em;font-weight:900;font-size:13px;z-index:10;text-shadow:0 1px 3px #000}
 #brand span{color:#ff4b38}
-#hud{position:fixed;left:16px;top:50px;display:flex;gap:8px;pointer-events:none;z-index:10}
-.panel{background:#0b1520ee;border:1px solid #ffffff18;border-radius:8px;padding:8px 12px;backdrop-filter:blur(6px);min-width:80px}
-.k{font-size:9px;color:#8aa0b0;letter-spacing:.12em}.v{font-size:20px;font-weight:800;margin-top:1px}
-#bottom{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:end;gap:10px;pointer-events:none;z-index:10}
-#speed{font-size:42px;font-weight:900;line-height:1}.unit{font-size:9px;color:#9ab0c0;letter-spacing:.14em}
-#gear{font-size:32px;font-weight:900;color:#ff513f}.dash{width:160px;height:6px;background:#1e2a34;border-radius:4px;overflow:hidden;margin-bottom:8px}.dash i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ad5a4,#f5d34f,#ff513f)}
-#help{position:fixed;right:16px;top:16px;background:#0b1520ee;border:1px solid #ffffff18;border-radius:8px;padding:10px 12px;color:#b8c8d4;font-size:10px;line-height:1.6;z-index:10}
-#status{position:fixed;bottom:16px;left:16px;font-size:10px;color:#8aa0b0;background:#0b1520ee;padding:8px 10px;border-radius:6px;z-index:10}
-#touch{display:none;position:fixed;inset:auto 12px 14px;justify-content:space-between;align-items:end;pointer-events:none;z-index:10}
-.pad{display:flex;gap:8px}.touchbtn{pointer-events:auto;width:60px;height:60px;border-radius:14px;border:1px solid #ffffff40;background:#0c1a28cc;color:white;font-size:18px;font-weight:800;touch-action:none}
-.touchbtn.gas{height:84px;background:#0e7a62cc}.touchbtn.brake{height:84px;background:#a02828cc}
-@media(max-width:720px){#help{display:none}#touch{display:flex}#bottom{bottom:110px}#status{bottom:104px}#hud{top:46px;left:10px}.panel{min-width:68px;padding:6px 8px}}
+#hud{position:fixed;left:14px;top:46px;display:flex;gap:7px;pointer-events:none;z-index:10}
+.panel{background:#0a1520ee;border:1px solid #ffffff15;border-radius:7px;padding:7px 10px;backdrop-filter:blur(5px);min-width:72px}
+.k{font-size:8px;color:#7a90a0;letter-spacing:.1em}.v{font-size:18px;font-weight:800;margin-top:1px}
+#bottom{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:end;gap:9px;pointer-events:none;z-index:10}
+#speed{font-size:38px;font-weight:900;line-height:1}.unit{font-size:8px;color:#8aa0b0;letter-spacing:.12em}
+#gear{font-size:28px;font-weight:900;color:#ff513f}.dash{width:140px;height:5px;background:#1a2630;border-radius:3px;overflow:hidden;margin-bottom:6px}.dash i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ad5a4,#f5d34f,#ff513f)}
+#help{position:fixed;right:14px;top:14px;background:#0a1520ee;border:1px solid #ffffff15;border-radius:7px;padding:8px 10px;color:#a8b8c4;font-size:9px;line-height:1.55;z-index:10}
+#status{position:fixed;bottom:14px;left:14px;font-size:9px;color:#7a90a0;background:#0a1520ee;padding:7px 9px;border-radius:5px;z-index:10}
+#touch{display:none;position:fixed;inset:auto 10px 12px;justify-content:space-between;align-items:end;pointer-events:none;z-index:10}
+.pad{display:flex;gap:7px}.touchbtn{pointer-events:auto;width:56px;height:56px;border-radius:12px;border:1px solid #ffffff35;background:#0c1a28cc;color:white;font-size:16px;font-weight:800;touch-action:none}
+.touchbtn.gas{height:78px;background:#0c6e58cc}.touchbtn.brake{height:78px;background:#962424cc}
+@media(max-width:700px){#help{display:none}#touch{display:flex}#bottom{bottom:100px}#status{bottom:96px}#hud{top:42px;left:8px}.panel{min-width:62px;padding:5px 7px}}
 </style>
 </head>
 <body>
 <div id="view"></div>
 <div id="brand">APEX <span>RAIN</span> CIRCUIT</div>
 <div id="hud">
- <div class="panel"><div class="k">LAP</div><div class="v" id="lap">1 / 3</div></div>
+ <div class="panel"><div class="k">LAP</div><div class="v" id="lap">1/3</div></div>
  <div class="panel"><div class="k">POS</div><div class="v" id="position">P1</div></div>
- <div class="panel"><div class="k">COND</div><div class="v" style="font-size:14px">RAIN</div></div>
+ <div class="panel"><div class="k">COND</div><div class="v" style="font-size:13px">RAIN</div></div>
 </div>
-<div id="help">W/↑ throttle · S/↓ brake<br>A/D or ←→ steer<br>C camera · R reset · Esc pause</div>
+<div id="help">W/↑ gas · S/↓ brake<br>A/D steer · C cam<br>R reset · Esc pause</div>
 <div id="bottom"><div><div class="unit">SPEED</div><div><span id="speed">000</span> <span class="unit">KM/H</span></div></div><div id="gear">1</div><div><div class="unit">RPM</div><div class="dash"><i id="rpm"></i></div></div></div>
-<div id="status">Free Practice · Drive the circuit</div>
+<div id="status">Free Practice</div>
 <div id="touch"><div class="pad"><button class="touchbtn" data-key="left">◀</button><button class="touchbtn" data-key="right">▶</button></div><div class="pad"><button class="touchbtn brake" data-key="brake">BRK</button><button class="touchbtn gas" data-key="gas">GAS</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const host = document.querySelector('#view');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x7aa0b8);
-scene.fog = new THREE.Fog(0x7aa0b8, 130, 480);
+scene.background = new THREE.Color(0x6a90a8);
+scene.fog = new THREE.Fog(0x6a90a8, 120, 460);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 800);
+const camera = new THREE.PerspectiveCamera(54, innerWidth/innerHeight, 0.1, 750);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 host.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xc8e4ff, 0x243028, 1.5));
-const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
-sun.position.set(-60, 130, 35);
+scene.add(new THREE.HemisphereLight(0xb8d8f0, 0x1e2a22, 1.4));
+const sun = new THREE.DirectionalLight(0xfff2dc, 2.2);
+sun.position.set(-55, 120, 30);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -160; sun.shadow.camera.right = 160;
-sun.shadow.camera.top = 160; sun.shadow.camera.bottom = -160;
-sun.shadow.bias = -0.0008;
+sun.shadow.camera.left = -150; sun.shadow.camera.right = 150;
+sun.shadow.camera.top = 150; sun.shadow.camera.bottom = -150;
+sun.shadow.bias = -0.0006;
 scene.add(sun);
-scene.add(new THREE.DirectionalLight(0x7aa8c0, 0.45).position.set(50, 25, -60));
+scene.add(new THREE.DirectionalLight(0x6a98b8, 0.4).position.set(45, 20, -50));
 
-const mat = (c, r=0.7, m=0.05) => new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m});
-const grass = mat(0x2c4634, 0.92);
-const asphalt = new THREE.MeshStandardMaterial({color:0x181e24, roughness:0.82, metalness:0.1});
-const kerbW = mat(0xf2f0e6, 0.55);
-const kerbR = mat(0xd84a3c, 0.5);
-const barrier = mat(0xc5d0d6, 0.35, 0.5);
+const mat = (c, r=0.65, m=0.08) => new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m});
+const grass = mat(0x284032, 0.9);
+const asphalt = new THREE.MeshStandardMaterial({color:0x151a20, roughness:0.78, metalness:0.12});
+const kerbW = mat(0xf4f2e8, 0.5);
+const kerbR = mat(0xd04038, 0.45);
+const barrier = mat(0xc0ccd2, 0.3, 0.55);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(800,800), grass);
-ground.rotation.x = -Math.PI/2; ground.position.y = -0.55; ground.receiveShadow = true; scene.add(ground);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(700,700), grass);
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.5; ground.receiveShadow = true; scene.add(ground);
 
-const pts = [[-90,0,-15],[-75,0,-70],[-30,0,-88],[28,0,-82],[75,0,-52],[95,0,-12],[78,0,28],[88,0,58],[55,0,80],[10,0,75],[-22,0,48],[-55,0,58],[-85,0,35],[-100,0,5]];
-const curve = new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)), true, 'catmullrom', 0.32);
-const N=640, half=8.2;
+const pts = [[-85,0,-12],[-70,0,-65],[-25,0,-82],[30,0,-76],[72,0,-48],[90,0,-8],[75,0,25],[82,0,55],[50,0,75],[5,0,70],[-25,0,42],[-58,0,52],[-82,0,30],[-95,0,2]];
+const curve = new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)), true, 'catmullrom', 0.3);
+const N=580, half=7.8;
 const L=[], R=[], C=[];
 for(let i=0;i<N;i++){
   const p=curve.getPointAt(i/N), t=curve.getTangentAt(i/N);
@@ -97,17 +97,17 @@ function ribbon(a,b,y,matl){
   g.setIndex(ix); g.computeVertexNormals();
   const m=new THREE.Mesh(g,matl); m.receiveShadow=true; scene.add(m); return m;
 }
-ribbon(L,R,-0.22,asphalt);
-const oL=L.map((p,i)=>p.clone().lerp(R[i],-0.11));
-const iL=L.map((p,i)=>p.clone().lerp(R[i],0.11));
-ribbon(oL,L,-0.2,kerbW); ribbon(R,iL,-0.2,kerbW);
+ribbon(L,R,-0.2,asphalt);
+const oL=L.map((p,i)=>p.clone().lerp(R[i],-0.1));
+const iL=L.map((p,i)=>p.clone().lerp(R[i],0.1));
+ribbon(oL,L,-0.18,kerbW); ribbon(R,iL,-0.18,kerbW);
 
-for(let i=0;i<N;i+=9){
-  const j=(i+9)%N;
+for(let i=0;i<N;i+=10){
+  const j=(i+10)%N;
   for(const e of [L,R]){
     const mid=e[i].clone().lerp(e[j],.5);
-    const box=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.8), i%18===0?kerbR:kerbW);
-    box.position.set(mid.x,-0.06,mid.z);
+    const box=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,.7), i%20===0?kerbR:kerbW);
+    box.position.set(mid.x,-0.05,mid.z);
     box.rotation.y=Math.atan2(e[j].x-e[i].x, e[j].z-e[i].z);
     box.castShadow=true; scene.add(box);
   }
@@ -117,81 +117,88 @@ function addBox(w,h,d,m,x,y,z,ry=0){
   mesh.position.set(x,y,z); mesh.rotation.y=ry;
   mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh); return mesh;
 }
-for(let i=0;i<N;i+=12){
+for(let i=0;i<N;i+=14){
   for(const e of [L,R]){
     const p=e[i], t=curve.getTangentAt(i/N);
-    addBox(2.2,.9,.35,barrier, p.x, p.y+.4, p.z, Math.atan2(t.x,t.z));
+    addBox(2.0,.85,.3,barrier, p.x, p.y+.38, p.z, Math.atan2(t.x,t.z));
   }
 }
-const hillM=mat(0x4a6850);
-for(let i=0;i<40;i++){
-  const a=i*2.5, r=145+(i%5)*12, x=Math.cos(a)*r, z=Math.sin(a)*r, h=14+(i%3)*6;
-  const hmesh=new THREE.Mesh(new THREE.ConeGeometry(13+(i%2)*2,h,5),hillM);
-  hmesh.position.set(x,h/2-1,z); hmesh.castShadow=true; scene.add(hmesh);
+const hillM=mat(0x3e5a46);
+for(let i=0;i<32;i++){
+  const a=i*2.6, r=135+(i%4)*10, x=Math.cos(a)*r, z=Math.sin(a)*r, h=12+(i%3)*5;
+  const hmesh=new THREE.Mesh(new THREE.ConeGeometry(11+(i%2)*1.5,h,5),hillM);
+  hmesh.position.set(x,h/2-0.8,z); hmesh.castShadow=true; scene.add(hmesh);
 }
-for(let i=0;i<60;i++){
-  const a=i*2.6, r=112+(i%7)*5, x=Math.cos(a)*r, z=Math.sin(a)*r;
-  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.28,.45,2.6,5), mat(0x3e3024));
-  tr.position.set(x,1.1,z); scene.add(tr);
-  const cr=new THREE.Mesh(new THREE.ConeGeometry(2.8,7,5), mat(0x1c3a26));
-  cr.position.set(x,5.2,z); cr.castShadow=true; scene.add(cr);
+for(let i=0;i<45;i++){
+  const a=i*2.7, r=105+(i%6)*4, x=Math.cos(a)*r, z=Math.sin(a)*r;
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,2.4,4), mat(0x362820));
+  tr.position.set(x,1.0,z); scene.add(tr);
+  const cr=new THREE.Mesh(new THREE.ConeGeometry(2.4,6,5), mat(0x163222));
+  cr.position.set(x,4.6,z); cr.castShadow=true; scene.add(cr);
 }
 
 const car=new THREE.Group(); scene.add(car);
-const carbon=new THREE.MeshStandardMaterial({color:0x0e161e, roughness:.3, metalness:.75});
-const body=new THREE.MeshStandardMaterial({color:0xe03a2e, roughness:.26, metalness:.38});
-const rubber=mat(0x0e0f10,.96);
-const metal=new THREE.MeshStandardMaterial({color:0x7a868e, roughness:.22, metalness:.8});
+const carbon=new THREE.MeshStandardMaterial({color:0x0c141c, roughness:.28, metalness:.72});
+const body=new THREE.MeshStandardMaterial({color:0xdc382c, roughness:.24, metalness:.35});
+const rubber=mat(0x0c0d0e,.95);
+const metal=new THREE.MeshStandardMaterial({color:0x6e7a82, roughness:.2, metalness:.78});
 function cm(geo,m,x,y,z,rx=0,ry=0,rz=0){
   const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz);
   o.castShadow=true; o.receiveShadow=true; car.add(o); return o;
 }
-cm(new THREE.ConeGeometry(.85,4.8,5), body, 0,.6,0, Math.PI/2,0,0).scale.set(1.08,1,.62);
-cm(new THREE.BoxGeometry(1.4,.38,2.6), carbon, 0,.75,.05);
-cm(new THREE.BoxGeometry(2.2,.1,.7), body, 0,.38,-2.35);
-cm(new THREE.BoxGeometry(3.3,.1,.45), carbon, 0,1.22,2.15);
-cm(new THREE.BoxGeometry(2.9,.07,.28), body, 0,1.12,2.1);
-cm(new THREE.CylinderGeometry(.48,.58,.14,18), carbon, 0,.98,.02, Math.PI/2);
-cm(new THREE.TorusGeometry(.68,.065,7,26,Math.PI*1.45), metal, 0,1.58,.22, Math.PI/2,0,Math.PI/2);
+cm(new THREE.ConeGeometry(.78,4.4,6), body, 0,.55,0, Math.PI/2,0,0).scale.set(1.1,1,.58);
+cm(new THREE.BoxGeometry(1.32,.34,2.4), carbon, 0,.7,.02);
+cm(new THREE.BoxGeometry(.42,.26,1.4), carbon, -0.82,.68,.15);
+cm(new THREE.BoxGeometry(.42,.26,1.4), carbon, 0.82,.68,.15);
+cm(new THREE.BoxGeometry(2.05,.08,.6), body, 0,.34,-2.15);
+cm(new THREE.BoxGeometry(.12,.22,.5), carbon, -0.95,.48,-2.05);
+cm(new THREE.BoxGeometry(.12,.22,.5), carbon, 0.95,.48,-2.05);
+cm(new THREE.BoxGeometry(3.1,.09,.4), carbon, 0,1.15,2.0);
+cm(new THREE.BoxGeometry(2.7,.06,.25), body, 0,1.05,1.95);
+cm(new THREE.BoxGeometry(.1,.55,.35), carbon, -1.45,.9,2.0);
+cm(new THREE.BoxGeometry(.1,.55,.35), carbon, 1.45,.9,2.0);
+cm(new THREE.CylinderGeometry(.42,.52,.12,16), carbon, 0,.92,0, Math.PI/2);
+cm(new THREE.BoxGeometry(.3,.24,.7), carbon, 0,1.28,.3);
+cm(new THREE.TorusGeometry(.62,.055,6,22,Math.PI*1.4), metal, 0,1.48,.18, Math.PI/2,0,Math.PI/2);
 const wheels=[];
-for(const x of [-1.05,1.05]) for(const z of [-1.65,1.5]){
-  const piv=new THREE.Group(); piv.position.set(x,.5,z); car.add(piv);
-  const ty=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,20), rubber);
+for(const x of [-1.0,1.0]) for(const z of [-1.55,1.4]){
+  const piv=new THREE.Group(); piv.position.set(x,.46,z); car.add(piv);
+  const ty=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.28,18), rubber);
   ty.rotation.z=Math.PI/2; ty.castShadow=true; piv.add(ty);
-  const hb=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.32,14), metal);
+  const hb=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.3,12), metal);
   hb.rotation.z=Math.PI/2; piv.add(hb);
   wheels.push({piv,ty,z});
 }
-for(const x of [-.75,.75]) cm(new THREE.CylinderGeometry(.035,.035,2.1,5), metal, x,.5,-.05, 0,0,Math.PI/2);
-car.scale.setScalar(1.08);
+for(const x of [-.7,.7]) cm(new THREE.CylinderGeometry(.03,.03,1.9,4), metal, x,.46,-.02, 0,0,Math.PI/2);
+car.scale.setScalar(1.06);
 
-const rN=5000;
+const rN=4200;
 const rG=new THREE.BufferGeometry();
 const rP=new Float32Array(rN*3), rV=new Float32Array(rN);
 for(let i=0;i<rN;i++){
-  rP[i*3]=(Math.random()-.5)*240; rP[i*3+1]=Math.random()*90+4; rP[i*3+2]=(Math.random()-.5)*240;
-  rV[i]=.65+Math.random()*.55;
+  rP[i*3]=(Math.random()-.5)*220; rP[i*3+1]=Math.random()*80+3; rP[i*3+2]=(Math.random()-.5)*220;
+  rV[i]=.6+Math.random()*.5;
 }
 rG.setAttribute('position', new THREE.BufferAttribute(rP,3));
-const rain=new THREE.Points(rG, new THREE.PointsMaterial({color:0xc8d8e8, size:.22, transparent:true, opacity:.55, depthWrite:false}));
+const rain=new THREE.Points(rG, new THREE.PointsMaterial({color:0xb8c8d8, size:.2, transparent:true, opacity:.5, depthWrite:false}));
 scene.add(rain);
 
 const keys={}, touch={}; let cam=0, paused=false;
-const startU=.025, tLen=curve.getLength(), rHalf=8.2;
+const startU=.03, tLen=curve.getLength(), rHalf=7.8;
 function tp(u,off=0){ const p=curve.getPointAt((u+1)%1), t=curve.getTangentAt((u+1)%1); return p.add(new THREE.Vector3(-t.z,0,t.x).multiplyScalar(off)); }
 const pl={pos:curve.getPointAt(startU), yaw:0, spd:0, steer:0, prog:startU, prev:startU, lap:1, off:0};
 const st=curve.getTangentAt(startU); pl.yaw=Math.atan2(-st.x,-st.z);
-car.position.copy(pl.pos); car.position.y=.04; car.rotation.y=pl.yaw;
+car.position.copy(pl.pos); car.position.y=.03; car.rotation.y=pl.yaw;
 
-const cols=[0x1e5aa0,0xe8eaf0,0xe0a028,0x6a3a98,0x188a6a,0xc84058];
+const cols=[0x1a52a0,0xe4e6ec,0xd89820,0x5c3290,0x147860,0xc03850];
 const ais=[];
-for(let i=0;i<7;i++){
+for(let i=0;i<6;i++){
   const b=car.clone(true);
-  b.traverse(o=>{ if(o.isMesh && o.material===body) o.material=mat(cols[i%cols.length],.28,.32); });
+  b.traverse(o=>{ if(o.isMesh && o.material===body) o.material=mat(cols[i%cols.length],.26,.3); });
   scene.add(b);
-  const off=((i%3)-1)*1.5, pr=startU-(Math.floor(i/3)+1)*.011;
+  const off=((i%3)-1)*1.4, pr=startU-(Math.floor(i/3)+1)*.01;
   const pos=tp(pr,off), tn=curve.getTangentAt((pr+1)%1);
-  ais.push({mesh:b, pos, yaw:Math.atan2(-tn.x,-tn.z), spd:0, steer:0, prog:(pr+1)%1, prev:(pr+1)%1, lap:1, off, skill:.88+(i%3)*.03});
+  ais.push({mesh:b, pos, yaw:Math.atan2(-tn.x,-tn.z), spd:0, steer:0, prog:(pr+1)%1, prev:(pr+1)%1, lap:1, off, skill:.87+(i%2)*.04});
 }
 
 addEventListener('keydown',e=>{
@@ -231,76 +238,76 @@ function stepPl(dt){
   const thr=(keys.w||keys.arrowup||touch.gas)?1:0, brk=(keys.s||keys.arrowdown||touch.brake)?1:0;
   const l=keys.a||keys.arrowleft||touch.left, r=keys.d||keys.arrowright||touch.right;
   const si=(r?1:0)-(l?1:0);
-  pl.steer+=(si-pl.steer)*Math.min(1,dt*8.5);
-  const drag=.0026*pl.spd*pl.spd, eng=thr*(26*(1-pl.spd/100));
-  pl.spd=clamp(pl.spd+(eng-brk*42-(keys[' ']?16:0)-drag)*dt, 0, 88);
-  const sa=pl.steer*.42*(1-.45*clamp(pl.spd/88,0,1));
-  pl.yaw+=(-pl.spd/3.2*Math.tan(sa))*dt;
+  pl.steer+=(si-pl.steer)*Math.min(1,dt*8);
+  const drag=.0025*pl.spd*pl.spd, eng=thr*(25*(1-pl.spd/95));
+  pl.spd=clamp(pl.spd+(eng-brk*40-(keys[' ']?14:0)-drag)*dt, 0, 85);
+  const sa=pl.steer*.4*(1-.42*clamp(pl.spd/85,0,1));
+  pl.yaw+=(-pl.spd/3.15*Math.tan(sa))*dt;
   pl.pos.x+=-Math.sin(pl.yaw)*pl.spd*dt; pl.pos.z+=-Math.cos(pl.yaw)*pl.spd*dt;
   const tr=near(pl.pos); pl.prev=pl.prog; pl.prog=tr.u;
-  if(pl.prev>.86 && pl.prog<.14 && pl.spd>6){
-    pl.lap++; if(pl.lap>3){ paused=true; document.querySelector('#status').textContent='Session complete'; }
+  if(pl.prev>.87 && pl.prog<.13 && pl.spd>5){
+    pl.lap++; if(pl.lap>3){ paused=true; document.querySelector('#status').textContent='Complete'; }
   }
-  if(Math.abs(tr.lat)>rHalf-.8){
-    pl.off=Math.min(1,pl.off+dt*1.8);
-    pl.spd=Math.max(0,pl.spd-(10+pl.spd*.14)*dt);
+  if(Math.abs(tr.lat)>rHalf-.7){
+    pl.off=Math.min(1,pl.off+dt*1.6);
+    pl.spd=Math.max(0,pl.spd-(9+pl.spd*.12)*dt);
     const p=curve.getPointAt(tr.u), nx=-tr.tan.z, nz=tr.tan.x;
-    const ex=Math.abs(tr.lat)-(rHalf-.8);
-    pl.pos.x-=nx*Math.sign(tr.lat)*ex*.2; pl.pos.z-=nz*Math.sign(tr.lat)*ex*.2;
+    const ex=Math.abs(tr.lat)-(rHalf-.7);
+    pl.pos.x-=nx*Math.sign(tr.lat)*ex*.18; pl.pos.z-=nz*Math.sign(tr.lat)*ex*.18;
   } else pl.off=Math.max(0,pl.off-dt);
-  if(tr.dist>20){ reset(); document.querySelector('#status').textContent='Recovered to track'; toast=1.5; }
-  car.position.set(pl.pos.x,.04,pl.pos.z); car.rotation.y=pl.yaw;
-  for(const w of wheels){ w.piv.rotation.y=w.z>0?-pl.steer*.26:0; w.ty.rotation.x-=pl.spd*dt*1.7; }
+  if(tr.dist>18){ reset(); document.querySelector('#status').textContent='Recovered'; toast=1.2; }
+  car.position.set(pl.pos.x,.03,pl.pos.z); car.rotation.y=pl.yaw;
+  for(const w of wheels){ w.piv.rotation.y=w.z>0?-pl.steer*.24:0; w.ty.rotation.x-=pl.spd*dt*1.6; }
 }
 function stepAI(ai,dt){
-  const ld=11+ai.spd*.22, tu=(ai.prog+ld/tLen)%1, tg=tp(tu,ai.off);
+  const ld=10+ai.spd*.2, tu=(ai.prog+ld/tLen)%1, tg=tp(tu,ai.off);
   const dx=tg.x-ai.pos.x, dz=tg.z-ai.pos.z, des=Math.atan2(-dx,-dz), err=wrap(des-ai.yaw);
-  ai.steer=clamp(-err*1.6,-1,1);
-  const ah=curve.getTangentAt((ai.prog+.016)%1), hr=curve.getTangentAt(ai.prog);
+  ai.steer=clamp(-err*1.5,-1,1);
+  const ah=curve.getTangentAt((ai.prog+.014)%1), hr=curve.getTangentAt(ai.prog);
   const bend=Math.acos(clamp(hr.dot(ah),-1,1));
-  const ts=clamp(84-bend*100,36,84)*ai.skill;
-  const ac=ai.spd<ts?18:-28; ai.spd=clamp(ai.spd+ac*dt,0,ts);
-  const sa=ai.steer*.38*(1-.38*ai.spd/88); ai.yaw+=(-ai.spd/3.25*Math.tan(sa))*dt;
+  const ts=clamp(80-bend*95,34,80)*ai.skill;
+  const ac=ai.spd<ts?17:-26; ai.spd=clamp(ai.spd+ac*dt,0,ts);
+  const sa=ai.steer*.36*(1-.35*ai.spd/85); ai.yaw+=(-ai.spd/3.2*Math.tan(sa))*dt;
   ai.pos.x+=-Math.sin(ai.yaw)*ai.spd*dt; ai.pos.z+=-Math.cos(ai.yaw)*ai.spd*dt;
   const tr=near(ai.pos); ai.prev=ai.prog; ai.prog=tr.u;
-  if(ai.prev>.86 && ai.prog<.14) ai.lap++;
+  if(ai.prev>.87 && ai.prog<.13) ai.lap++;
   const p=curve.getPointAt(tr.u), t=tr.tan, nx=-t.z, nz=t.x;
-  if(Math.abs(tr.lat)>rHalf-1.1){ ai.pos.x-=nx*Math.sign(tr.lat)*.28; ai.pos.z-=nz*Math.sign(tr.lat)*.28; ai.spd*=.99; }
-  if(tr.dist>16){ ai.pos.copy(tp(tr.u,ai.off)); ai.yaw=Math.atan2(-t.x,-t.z); ai.spd*=.7; }
-  ai.mesh.position.set(ai.pos.x,.04,ai.pos.z); ai.mesh.rotation.y=ai.yaw;
+  if(Math.abs(tr.lat)>rHalf-1.0){ ai.pos.x-=nx*Math.sign(tr.lat)*.25; ai.pos.z-=nz*Math.sign(tr.lat)*.25; ai.spd*=.99; }
+  if(tr.dist>14){ ai.pos.copy(tp(tr.u,ai.off)); ai.yaw=Math.atan2(-t.x,-t.z); ai.spd*=.65; }
+  ai.mesh.position.set(ai.pos.x,.03,ai.pos.z); ai.mesh.rotation.y=ai.yaw;
 }
 function frame(){
   requestAnimationFrame(frame);
   const dt=Math.min(clock.getDelta(),.05);
   if(!paused){
-    acc+=dt; const fix=1/100; let n=0;
-    while(acc>=fix && n++<6){ stepPl(fix); for(const a of ais) stepAI(a,fix); acc-=fix; }
+    acc+=dt; const fix=1/90; let n=0;
+    while(acc>=fix && n++<5){ stepPl(fix); for(const a of ais) stepAI(a,fix); acc-=fix; }
   }
   const rp=rain.geometry.attributes.position.array;
   for(let i=0;i<rN;i++){
-    rp[i*3+1]-=rV[i]*1.5;
-    if(rp[i*3+1]<-1){ rp[i*3+1]=90+Math.random()*12; rp[i*3]=(Math.random()-.5)*240; rp[i*3+2]=(Math.random()-.5)*240; }
+    rp[i*3+1]-=rV[i]*1.4;
+    if(rp[i*3+1]<-1){ rp[i*3+1]=80+Math.random()*10; rp[i*3]=(Math.random()-.5)*220; rp[i*3+2]=(Math.random()-.5)*220; }
   }
   rain.geometry.attributes.position.needsUpdate=true;
 
   const p=pl.pos; let des, look;
-  if(cam===0){ des=new THREE.Vector3(0,4.6,9.5); look=new THREE.Vector3(0,.7,-3.5); }
-  else if(cam===1){ des=new THREE.Vector3(0,2.2,5.2); look=new THREE.Vector3(0,.7,-5.5); }
-  else { des=new THREE.Vector3(0,1.35,-.15); look=new THREE.Vector3(0,1.25,-9); }
+  if(cam===0){ des=new THREE.Vector3(0,4.2,8.8); look=new THREE.Vector3(0,.65,-3.2); }
+  else if(cam===1){ des=new THREE.Vector3(0,2.0,4.8); look=new THREE.Vector3(0,.65,-5); }
+  else { des=new THREE.Vector3(0,1.25,-.12); look=new THREE.Vector3(0,1.15,-8); }
   des.applyAxisAngle(new THREE.Vector3(0,1,0), pl.yaw).add(p);
   look.applyAxisAngle(new THREE.Vector3(0,1,0), pl.yaw).add(p);
-  camera.position.lerp(des,.13); camera.lookAt(look);
+  camera.position.lerp(des,.14); camera.lookAt(look);
 
   const ord=[{prog:pl.prog,lap:pl.lap,me:true}, ...ais.map(a=>({prog:a.prog,lap:a.lap}))].sort((a,b)=>(b.lap+b.prog)-(a.lap+a.prog));
   const place=ord.findIndex(x=>x.me)+1;
   document.querySelector('#position').textContent=`P${place}`;
   document.querySelector('#speed').textContent=String(Math.round(pl.spd*3.6)).padStart(3,'0');
-  document.querySelector('#rpm').style.width=(20+(pl.spd/88)*75)+'%';
-  document.querySelector('#gear').textContent=String(Math.max(1,Math.min(7,Math.floor(pl.spd/13)+1)));
-  document.querySelector('#lap').textContent=Math.min(pl.lap,3)+' / 3';
+  document.querySelector('#rpm').style.width=(18+(pl.spd/85)*72)+'%';
+  document.querySelector('#gear').textContent=String(Math.max(1,Math.min(6,Math.floor(pl.spd/14)+1)));
+  document.querySelector('#lap').textContent=Math.min(pl.lap,3)+'/3';
   if(toast>0) toast-=dt;
-  else if(pl.off>.25) document.querySelector('#status').textContent='Off track · reduced grip';
-  else document.querySelector('#status').textContent=paused?'Paused':'Free Practice · AI field';
+  else if(pl.off>.22) document.querySelector('#status').textContent='Off track';
+  else document.querySelector('#status').textContent=paused?'Paused':'Practice';
 
   renderer.render(scene, camera);
 }
