@@ -21,7 +21,7 @@ export class AIOpponent extends Vehicle {
     let delta = desiredYaw - this.yaw;
     while (delta > Math.PI) delta -= Math.PI * 2;
     while (delta < -Math.PI) delta += Math.PI * 2;
-    const steer = THREE.MathUtils.clamp(-delta * 1.8, -1, 1) * this.skill;
+    const steer = THREE.MathUtils.clamp(delta * 1.8, -1, 1) * this.skill;
     const desiredSpeed = this.targetSpeed * (1 - Math.min(Math.abs(delta), 1) * 0.24);
     super.update(dt, this.speed < desiredSpeed ? 1 : 0, this.speed > desiredSpeed + 4 ? 1 : 0, steer, track);
   }
