@@ -105,12 +105,12 @@ function updateCamera(dt) {
   if(!player) return;
   const p=player.mesh.position, yaw=player.yaw;
   let offset;
-  if(cameraMode===0) offset=new THREE.Vector3(-Math.sin(yaw)*9,4.2,-Math.cos(yaw)*9);
+  if(cameraMode===0) offset=new THREE.Vector3(-Math.sin(yaw)*14,6.5,-Math.cos(yaw)*14);
   else if(cameraMode===1) offset=new THREE.Vector3(0,1.65,0);
-  else offset=new THREE.Vector3(-Math.sin(yaw)*2,14,-Math.cos(yaw)*2);
+  else offset=new THREE.Vector3(-Math.sin(yaw)*3,19,-Math.cos(yaw)*3);
   const target=p.clone().add(offset);
   camera.position.lerp(target,1-Math.pow(0.002,Math.max(dt,0.001)));
-  const look=p.clone().add(new THREE.Vector3(Math.sin(yaw)*7,1.2,Math.cos(yaw)*7));
+  const look=p.clone().add(new THREE.Vector3(Math.sin(yaw)*14,1.0,Math.cos(yaw)*14));
   camera.lookAt(look);
 }
 
