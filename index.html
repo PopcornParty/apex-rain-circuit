@@ -18,6 +18,8 @@
 #speed{font-size:34px;font-weight:900;line-height:1}.unit{font-size:7px;color:#7a90a0;letter-spacing:.1em}
 #gear{font-size:24px;font-weight:900;color:#ff513f}.dash{width:120px;height:4px;background:#162028;border-radius:2px;overflow:hidden;margin-bottom:5px}.dash i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ad5a4,#f5d34f,#ff513f)}
 #help{position:fixed;right:12px;top:12px;background:#091420ee;border:1px solid #ffffff12;border-radius:6px;padding:7px 9px;color:#98a8b4;font-size:8px;line-height:1.5;z-index:10}
+#pauseAction{display:none;position:fixed;right:12px;top:58px;z-index:12;border:1px solid #ffffff35;border-radius:8px;padding:9px 13px;background:#142330ee;color:#fff;font-weight:900;font-size:10px;letter-spacing:.1em;touch-action:manipulation}
+@media(max-width:680px){#pauseAction{top:10px;right:10px}}
 #status{position:fixed;bottom:12px;left:12px;font-size:8px;color:#6a8090;background:#091420ee;padding:6px 8px;border-radius:4px;z-index:10}
 #raceOverlay{position:fixed;inset:0;display:grid;place-items:center;background:#030a10b8;backdrop-filter:blur(8px);z-index:20}
 #raceCard{width:min(90vw,390px);padding:28px 24px;border:1px solid #ffffff25;border-radius:18px;background:linear-gradient(145deg,#142330f5,#071018f5);text-align:center;box-shadow:0 20px 70px #000a}
@@ -44,6 +46,7 @@
  <div class="panel"><div class="k">COND</div><div class="v" style="font-size:12px">RAIN</div></div>
 </div>
 <div id="help">W/↑ gas · S/↓ brake<br>A/D steer · C cam<br>R reset · Esc pause</div>
+<button id="pauseAction" type="button">PAUSE</button>
 <div id="bottom"><div><div class="unit">SPEED</div><div><span id="speed">000</span> <span class="unit">KM/H</span></div></div><div id="gear">1</div><div><div class="unit">RPM</div><div class="dash"><i id="rpm"></i></div></div></div>
 <div id="status">Loading…</div>
 <div id="raceOverlay"><div id="raceCard"><div id="raceEyebrow">APEX RAIN CIRCUIT</div><div id="raceTitle">READY TO RACE?</div><p id="raceCopy">11 AI opponents · 3 laps · Wet conditions<br>Get ready on the starting grid.</p><div id="raceTime" style="display:none"></div><div id="resultLine" style="display:none"></div><button id="raceAction" type="button" disabled>LOADING CAR…</button></div></div>
@@ -217,7 +220,7 @@ function spawnCars() {
     scene.add(aiGroup);
     const off = ((i % 3) - 1) * 1.4, pr = startU - (Math.floor(i / 3) + 1) * 0.012;
     const pos = tp(pr, off), tn = curve.getTangentAt((pr + 1) % 1);
-    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 1, off, skill: 0.82 + (i % 3) * 0.04 });
+    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 1, off, skill: 0.82 + (i % 3) * 0.04, finished: false, finishTime: null });
   }
   car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
   raceAction.disabled = false;
@@ -248,13 +251,10 @@ addEventListener('keydown', e => {
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault();
   if (e.key.toLowerCase() === 'c') cam = (cam + 1) % 3;
   if (e.key.toLowerCase() === 'r' && racePhase === 'racing') reset();
-  if (e.key === 'Escape' && (racePhase === 'countdown' || racePhase === 'racing')) {
-    paused = !paused;
-    document.querySelector('#status').textContent = paused ? 'Paused · ESC to resume' : (racePhase === 'countdown' ? 'Get ready…' : 'Racing');
-  }
+  if (e.key === 'Escape' && (racePhase === 'countdown' || racePhase === 'racing')) setPaused(!paused);
 });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-addEventListener('blur',()=>{for(const k in keys) keys[k]=false; for(const k in touch) touch[k]=false;});
+addEventListener('blur',()=>{for(const k in keys) keys[k]=false; for(const k in touch) touch[k]=false; if (racePhase === 'countdown' || racePhase === 'racing') setPaused(true);});
 document.querySelectorAll('.touchbtn').forEach(b => {
   const k = b.dataset.key;
   const on = e => { e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch{} touch[k] = true; b.classList.add('active'); };
@@ -263,7 +263,15 @@ document.querySelectorAll('.touchbtn').forEach(b => {
   b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
 });
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const raceOverlay = document.querySelector('#raceOverlay'), raceTitle = document.querySelector('#raceTitle'), raceCopy = document.querySelector('#raceCopy'), raceTime = document.querySelector('#raceTime'), resultLine = document.querySelector('#resultLine'), raceAction = document.querySelector('#raceAction');
+const raceOverlay = document.querySelector('#raceOverlay'), raceTitle = document.querySelector('#raceTitle'), raceCopy = document.querySelector('#raceCopy'), raceTime = document.querySelector('#raceTime'), resultLine = document.querySelector('#resultLine'), raceAction = document.querySelector('#raceAction'), pauseAction = document.querySelector('#pauseAction');
+function setPaused(value) {
+  paused = !!value;
+  pauseAction.textContent = paused ? 'RESUME' : 'PAUSE';
+  document.querySelector('#status').textContent = paused ? 'Paused · tap Resume' : (racePhase === 'countdown' ? 'Get ready…' : 'Racing');
+}
+pauseAction.addEventListener('click', () => {
+  if (racePhase === 'countdown' || racePhase === 'racing') setPaused(!paused);
+});
 function showRacePanel(title, copy, button, time = '', result = '') {
   raceOverlay.style.display = 'grid'; raceTitle.textContent = title; raceCopy.textContent = copy;
   raceAction.textContent = button; raceAction.style.display = button ? 'block' : 'none';
@@ -276,19 +284,24 @@ function resetRacePositions() {
   car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
   ais.forEach((a, i) => {
     const pr = (startU - (Math.floor(i / 3) + 1) * 0.012 + 1) % 1, off = ((i % 3) - 1) * 1.4, p = tp(pr, off), t = curve.getTangentAt(pr);
-    a.pos.copy(p); a.prog = pr; a.prev = pr; a.lap = 1; a.spd = 0; a.steer = 0; a.off = off; a.yaw = Math.atan2(-t.x, -t.z);
+    a.pos.copy(p); a.prog = pr; a.prev = pr; a.lap = 1; a.spd = 0; a.steer = 0; a.off = off; a.yaw = Math.atan2(-t.x, -t.z); a.finished = false; a.finishTime = null;
     a.mesh.position.set(p.x, 0.025, p.z); a.mesh.rotation.y = a.yaw;
   });
 }
 function startRace() {
   if (racePhase === 'countdown' || racePhase === 'racing') return;
   if (!carsSpawned) { document.querySelector('#status').textContent = 'Still loading…'; return; }
-  resetRacePositions(); racePhase = 'countdown'; countdown = 3; raceElapsed = 0; paused = false;
+  resetRacePositions(); racePhase = 'countdown'; countdown = 3; raceElapsed = 0; setPaused(false); pauseAction.style.display = 'block';
   showRacePanel('GET READY', 'Lights out in…', '', '3');
 }
 function finishRace() {
   racePhase = 'finished';
-  const order = [{prog:pl.prog,lap:pl.lap,me:true}, ...ais.map(a=>({prog:a.prog,lap:a.lap}))].sort((a,b)=>(b.lap+b.prog)-(a.lap+a.prog));
+  pauseAction.style.display = 'none';
+  const order = [{prog:pl.prog,lap:pl.lap,me:true,finished:true,finishTime:raceElapsed}, ...ais.map(a=>({prog:a.prog,lap:a.lap,finished:a.finished,finishTime:a.finishTime}))].sort((a,b)=> {
+    if (a.finished && b.finished) return a.finishTime - b.finishTime;
+    if (a.finished !== b.finished) return a.finished ? -1 : 1;
+    return (b.lap+b.prog)-(a.lap+a.prog);
+  });
   const place = order.findIndex(x=>x.me)+1;
   const mins = Math.floor(raceElapsed / 60), secs = Math.floor(raceElapsed % 60);
   showRacePanel('CHEQUERED FLAG', 'Race complete · ' + mins + 'm ' + String(secs).padStart(2,'0') + 's', 'RACE AGAIN', '', 'FINISHING POSITION: P' + place + ' / ' + order.length);
@@ -345,7 +358,7 @@ function stepPl(dt) {
   car.position.set(pl.pos.x, 0.025, pl.pos.z); car.rotation.y = pl.yaw;
 }
 function stepAI(ai, dt) {
-  if (racePhase !== 'racing') return;
+  if (racePhase !== 'racing' || ai.finished) return;
   const ld = 9 + ai.spd * 0.18, tu = (ai.prog + ld / tLen) % 1, tg = tp(tu, ai.off);
   const dx = tg.x - ai.pos.x, dz = tg.z - ai.pos.z, des = Math.atan2(-dx, -dz), err = wrap(des - ai.yaw);
   ai.steer = clamp(-err * 1.3, -1, 1);
@@ -356,7 +369,10 @@ function stepAI(ai, dt) {
   const sa = ai.steer * 0.32 * (1 - 0.3 * ai.spd / 80); ai.yaw += (-ai.spd / 3.2 * Math.tan(sa)) * dt;
   ai.pos.x += -Math.sin(ai.yaw) * ai.spd * dt; ai.pos.z += -Math.cos(ai.yaw) * ai.spd * dt;
   const tr = near(ai.pos); ai.prev = ai.prog; ai.prog = tr.u;
-  if (ai.prev > 0.88 && ai.prog < 0.12) ai.lap++;
+  if (ai.prev > 0.88 && ai.prog < 0.12) {
+    ai.lap++;
+    if (ai.lap > 3) { ai.finished = true; ai.finishTime = raceElapsed; ai.spd = 0; ai.mesh.position.set(ai.pos.x, 0.025, ai.pos.z); ai.mesh.rotation.y = ai.yaw; return; }
+  }
   const p = curve.getPointAt(tr.u), t = tr.tan, nx = -t.z, nz = t.x;
   if (Math.abs(tr.lat) > rHalf - 0.9) { ai.pos.x -= nx * Math.sign(tr.lat) * 0.2; ai.pos.z -= nz * Math.sign(tr.lat) * 0.2; ai.spd *= 0.99; }
   if (tr.dist > 12) { ai.pos.copy(tp(tr.u, ai.off)); ai.yaw = Math.atan2(-t.x, -t.z); ai.spd *= 0.6; }
@@ -392,7 +408,11 @@ function frame() {
   camera.position.lerp(des, 0.15); camera.lookAt(look);
 
   if (racePhase === 'racing') {
-    const ord = [{ prog: pl.prog, lap: pl.lap, me: true }, ...ais.map(a => ({ prog: a.prog, lap: a.lap }))].sort((a, b) => (b.lap + b.prog) - (a.lap + a.prog));
+    const ord = [{ prog: pl.prog, lap: pl.lap, me: true, finished: false }, ...ais.map(a => ({ prog: a.prog, lap: a.lap, finished: a.finished, finishTime: a.finishTime }))].sort((a, b) => {
+      if (a.finished && b.finished) return a.finishTime - b.finishTime;
+      if (a.finished !== b.finished) return a.finished ? -1 : 1;
+      return (b.lap + b.prog) - (a.lap + a.prog);
+    });
     const place = ord.findIndex(x => x.me) + 1;
     document.querySelector('#position').textContent = `P${place}`;
     document.querySelector('#speed').textContent = String(Math.round(pl.spd * 3.6)).padStart(3, '0');
