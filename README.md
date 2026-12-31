@@ -1,41 +1,36 @@
 # APEX RAIN CIRCUIT
 
-Playable Formula-style racing prototype built with Three.js.
+A browser-based 3D racing prototype built with Three.js.
 
-## Live
+## Play
 https://popcornparty.github.io/apex-rain-circuit/
 
-## Current features
-- Closed circuit with asphalt, kerbs, barriers, hills and trees
-- Procedural Formula-style player car and 11 AI opponents
-- Throttle, braking, speed-sensitive steering and off-track recovery
+## Features
+- Formula-style 3D car loaded from a GLB model
+- 11 AI opponents
+- Starting grid and 3-second race countdown
+- Three-lap race, chequered-flag result and race-again flow
+- Live position, lap, speed, gear and RPM HUD
+- Rain particle effect, circuit kerbs, barriers, hills and trees
 - Chase, close-follow and cockpit camera views
-- Rain particle effect
-- HUD showing speed, gear, RPM, position and lap
-- Desktop keyboard controls
-- Integrated mobile touch buttons: LEFT, RIGHT, BRAKE and GO
-- Pointer capture and multi-button touch input
-- Directional lighting, soft shadows and ACES tone mapping
+- Desktop keyboard and mobile touch controls
+- Mobile buttons are integrated HTML controls: LEFT, RIGHT, BRAKE and GO
+- Pointer capture for reliable held touch input
+- Basic lateral-slip damping and simple car-to-car contact response
 
 ## Controls
-
-### Desktop
-- W / ↑: throttle
-- S / ↓: brake
-- A / D or ← / →: steer
+- W / Up arrow: accelerate
+- S / Down arrow: brake
+- A / D or Left / Right arrows: steer
 - Space: handbrake
-- C: cycle camera
-- R: reset player position
-- Escape: pause
+- C: change camera
+- R: reset position during a race
+- Escape: pause / resume
 
-### Mobile
-- LEFT / RIGHT: steering
-- BRAKE: brake
-- GO: accelerate
+## Technical limitations
+This is still a prototype, not a professional racing simulator. Vehicle dynamics are approximations: there is no full tyre model, suspension simulation, drivetrain, aerodynamic model, detailed damage or robust collision solver. AI racing lines and overtaking are basic. The external GLB model must be reachable for the car to load.
 
-## Current limitations
-This remains a playable prototype, not a finished simulation. Vehicle handling is simplified; advanced tyre physics, suspension, weight transfer, detailed collision handling, a race countdown and a complete race-results flow are not yet implemented. The cars and environment are still primarily procedural geometry; imported detailed GLB/GLTF vehicle models are not yet integrated.
-
-## Technical notes
-- Three.js 0.160.0 is loaded from jsDelivr.
-- GitHub Pages serves the game directly from the repository root.
+## Technology
+- Three.js 0.160.0
+- GLTFLoader
+- GitHub Pages
