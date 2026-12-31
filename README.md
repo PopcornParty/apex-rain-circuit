@@ -1,27 +1,41 @@
 # APEX RAIN CIRCUIT
 
-Playable Formula-style racing simulator built with Three.js.
+Playable Formula-style racing prototype built with Three.js.
 
 ## Live
 https://popcornparty.github.io/apex-rain-circuit/
 
-## Features (current build)
+## Current features
 - Closed circuit with asphalt, kerbs, barriers, hills and trees
-- Formula-style player car + AI opponents
-- Stable world-space physics (throttle, brake, steering, drag, off-track recovery)
-- Chase / close / cockpit cameras
-- Rain particles
-- HUD (speed, gear, RPM, position, lap)
-- Keyboard + mobile touch controls
-- Soft shadows and ACES tone mapping
+- Procedural Formula-style player car and 11 AI opponents
+- Throttle, braking, speed-sensitive steering and off-track recovery
+- Chase, close-follow and cockpit camera views
+- Rain particle effect
+- HUD showing speed, gear, RPM, position and lap
+- Desktop keyboard controls
+- Integrated mobile touch buttons: LEFT, RIGHT, BRAKE and GO
+- Pointer capture and multi-button touch input
+- Directional lighting, soft shadows and ACES tone mapping
 
 ## Controls
-- W / ↑ or GAS: throttle
-- S / ↓ or BRK: brake
-- A / D or ◀ / ▶: steer
+
+### Desktop
+- W / ↑: throttle
+- S / ↓: brake
+- A / D or ← / →: steer
+- Space: handbrake
 - C: cycle camera
-- R: reset
+- R: reset player position
 - Escape: pause
 
-## Notes
-This is a solid playable prototype. Full commercial-level graphics, advanced physics, audio, menus and customisation require additional assets and development beyond pure procedural Three.js geometry.
+### Mobile
+- LEFT / RIGHT: steering
+- BRAKE: brake
+- GO: accelerate
+
+## Current limitations
+This remains a playable prototype, not a finished simulation. Vehicle handling is simplified; advanced tyre physics, suspension, weight transfer, detailed collision handling, a race countdown and a complete race-results flow are not yet implemented. The cars and environment are still primarily procedural geometry; imported detailed GLB/GLTF vehicle models are not yet integrated.
+
+## Technical notes
+- Three.js 0.160.0 is loaded from jsDelivr.
+- GitHub Pages serves the game directly from the repository root.
