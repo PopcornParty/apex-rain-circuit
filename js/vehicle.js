@@ -56,7 +56,7 @@ export class Vehicle {
     // Steering is deliberately speed-sensitive; left is always negative yaw.
     const speedFactor = 0.12 + 0.88 * Math.min(this.speed / 16, 1);
     const steeringGrip = this.speed < 2 ? 0.45 : 1;
-    this.yaw -= steer * this.turnSpeed * speedFactor * steeringGrip * dt;
+    this.yaw += steer * this.turnSpeed * speedFactor * steeringGrip * dt;
     this.mesh.rotation.y = this.yaw;
 
     const forward = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
