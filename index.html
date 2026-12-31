@@ -6,22 +6,22 @@
 <title>APEX RAIN CIRCUIT</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,Arial}
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#071018;color:#eef4f8}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0a1018;color:#eef4f8}
 #view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-#brand{position:fixed;top:18px;left:20px;letter-spacing:.18em;font-weight:900;font-size:13px;z-index:10}
+#brand{position:fixed;top:16px;left:18px;letter-spacing:.2em;font-weight:900;font-size:14px;z-index:10;text-shadow:0 1px 4px #000}
 #brand span{color:#ff4b38}
-#hud{position:fixed;left:20px;top:55px;display:flex;gap:10px;pointer-events:none;z-index:10}
-.panel{background:#07131dcc;border:1px solid #ffffff22;border-radius:10px;padding:10px 14px;backdrop-filter:blur(8px);min-width:90px}
-.k{font-size:10px;color:#9db0bf;letter-spacing:.13em}.v{font-size:23px;font-weight:800;margin-top:2px}
-#bottom{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:end;gap:12px;pointer-events:none;z-index:10}
-#speed{font-size:48px;font-weight:900;line-height:1}.unit{font-size:10px;color:#a9bac7;letter-spacing:.15em}
-#gear{font-size:38px;font-weight:900;color:#ff513f}.dash{width:190px;height:7px;background:#263640;border-radius:5px;overflow:hidden;margin-bottom:10px}.dash i{display:block;height:100%;width:0;background:linear-gradient(90deg,#39d5a4,#f5d34f,#ff513f)}
-#help{position:fixed;right:18px;top:18px;background:#07131dcc;border:1px solid #ffffff22;border-radius:9px;padding:11px 13px;color:#c5d3dc;font-size:11px;line-height:1.65;z-index:10}
-#status{position:fixed;bottom:18px;left:20px;font-size:11px;color:#9db0bf;background:#07131dcc;padding:9px 12px;border-radius:8px;z-index:10}
-#touch{display:none;position:fixed;inset:auto 14px 18px;justify-content:space-between;align-items:end;pointer-events:none;z-index:10}
-.pad{display:flex;gap:9px}.touchbtn{pointer-events:auto;width:65px;height:65px;border-radius:15px;border:1px solid #ffffff55;background:#0b1b28bb;color:white;font-size:21px;font-weight:800;touch-action:none}
-.touchbtn.gas{height:90px;background:#137e69bb}.touchbtn.brake{height:90px;background:#a52c2cbb}
-@media(max-width:700px){#help{display:none}#touch{display:flex}#bottom{bottom:120px}#status{bottom:112px}#hud{top:52px;left:12px}.panel{min-width:75px;padding:8px 10px}}
+#hud{position:fixed;left:16px;top:50px;display:flex;gap:8px;pointer-events:none;z-index:10}
+.panel{background:#0b1520ee;border:1px solid #ffffff18;border-radius:8px;padding:8px 12px;backdrop-filter:blur(6px);min-width:80px}
+.k{font-size:9px;color:#8aa0b0;letter-spacing:.12em}.v{font-size:20px;font-weight:800;margin-top:1px}
+#bottom{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:end;gap:10px;pointer-events:none;z-index:10}
+#speed{font-size:42px;font-weight:900;line-height:1}.unit{font-size:9px;color:#9ab0c0;letter-spacing:.14em}
+#gear{font-size:32px;font-weight:900;color:#ff513f}.dash{width:160px;height:6px;background:#1e2a34;border-radius:4px;overflow:hidden;margin-bottom:8px}.dash i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ad5a4,#f5d34f,#ff513f)}
+#help{position:fixed;right:16px;top:16px;background:#0b1520ee;border:1px solid #ffffff18;border-radius:8px;padding:10px 12px;color:#b8c8d4;font-size:10px;line-height:1.6;z-index:10}
+#status{position:fixed;bottom:16px;left:16px;font-size:10px;color:#8aa0b0;background:#0b1520ee;padding:8px 10px;border-radius:6px;z-index:10}
+#touch{display:none;position:fixed;inset:auto 12px 14px;justify-content:space-between;align-items:end;pointer-events:none;z-index:10}
+.pad{display:flex;gap:8px}.touchbtn{pointer-events:auto;width:60px;height:60px;border-radius:14px;border:1px solid #ffffff40;background:#0c1a28cc;color:white;font-size:18px;font-weight:800;touch-action:none}
+.touchbtn.gas{height:84px;background:#0e7a62cc}.touchbtn.brake{height:84px;background:#a02828cc}
+@media(max-width:720px){#help{display:none}#touch{display:flex}#bottom{bottom:110px}#status{bottom:104px}#hud{top:46px;left:10px}.panel{min-width:68px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -29,298 +29,283 @@
 <div id="brand">APEX <span>RAIN</span> CIRCUIT</div>
 <div id="hud">
  <div class="panel"><div class="k">LAP</div><div class="v" id="lap">1 / 3</div></div>
- <div class="panel"><div class="k">POSITION</div><div class="v" id="position">P1 / 12</div></div>
- <div class="panel"><div class="k">CONDITION</div><div class="v" style="font-size:16px">RAIN</div></div>
+ <div class="panel"><div class="k">POS</div><div class="v" id="position">P1</div></div>
+ <div class="panel"><div class="k">COND</div><div class="v" style="font-size:14px">RAIN</div></div>
 </div>
-<div id="help">W / ↑ throttle · S / ↓ brake<br>A D / ← → steering<br>C camera · R reset<br>Space handbrake</div>
-<div id="bottom"><div><div class="unit">SPEED</div><div><span id="speed">000</span> <span class="unit">KM/H</span></div></div><div id="gear">1</div><div><div class="unit">ENGINE</div><div class="dash"><i id="rpm"></i></div></div></div>
-<div id="status">PHASE 1 BUILD · Free practice · Complete the circuit</div>
-<div id="touch"><div class="pad"><button class="touchbtn" data-key="left">◀</button><button class="touchbtn" data-key="right">▶</button></div><div class="pad"><button class="touchbtn brake" data-key="brake">BRAKE</button><button class="touchbtn gas" data-key="gas">GO</button></div></div>
+<div id="help">W/↑ throttle · S/↓ brake<br>A/D or ←→ steer<br>C camera · R reset · Esc pause</div>
+<div id="bottom"><div><div class="unit">SPEED</div><div><span id="speed">000</span> <span class="unit">KM/H</span></div></div><div id="gear">1</div><div><div class="unit">RPM</div><div class="dash"><i id="rpm"></i></div></div></div>
+<div id="status">Free Practice · Drive the circuit</div>
+<div id="touch"><div class="pad"><button class="touchbtn" data-key="left">◀</button><button class="touchbtn" data-key="right">▶</button></div><div class="pad"><button class="touchbtn brake" data-key="brake">BRK</button><button class="touchbtn gas" data-key="gas">GAS</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const host = document.querySelector('#view');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87a8c0);
-scene.fog = new THREE.Fog(0x87a8c0, 140, 520);
+scene.background = new THREE.Color(0x7aa0b8);
+scene.fog = new THREE.Fog(0x7aa0b8, 130, 480);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 900);
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 800);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 host.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd0e8ff, 0x2a3a28, 1.7));
-const sun = new THREE.DirectionalLight(0xfff6e8, 2.6);
-sun.position.set(-70, 140, 40);
+scene.add(new THREE.HemisphereLight(0xc8e4ff, 0x243028, 1.5));
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
+sun.position.set(-60, 130, 35);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
-sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
-sun.shadow.bias = -0.001;
+sun.shadow.camera.left = -160; sun.shadow.camera.right = 160;
+sun.shadow.camera.top = 160; sun.shadow.camera.bottom = -160;
+sun.shadow.bias = -0.0008;
 scene.add(sun);
-scene.add(new THREE.DirectionalLight(0x8ab4d0, 0.5).position.set(60, 30, -70));
+scene.add(new THREE.DirectionalLight(0x7aa8c0, 0.45).position.set(50, 25, -60));
 
-const mat = (color, rough = 0.75, metal = 0.05) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-const grass = mat(0x2f4a36, 0.9);
-const asphalt = new THREE.MeshStandardMaterial({ color: 0x1c2228, roughness: 0.85, metalness: 0.12 });
-const kerbA = mat(0xf0efe8, 0.6);
-const kerbB = mat(0xd94a3e, 0.55);
-const barrier = mat(0xc8d2d8, 0.4, 0.55);
+const mat = (c, r=0.7, m=0.05) => new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m});
+const grass = mat(0x2c4634, 0.92);
+const asphalt = new THREE.MeshStandardMaterial({color:0x181e24, roughness:0.82, metalness:0.1});
+const kerbW = mat(0xf2f0e6, 0.55);
+const kerbR = mat(0xd84a3c, 0.5);
+const barrier = mat(0xc5d0d6, 0.35, 0.5);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), grass);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.6;
-ground.receiveShadow = true;
-scene.add(ground);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(800,800), grass);
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.55; ground.receiveShadow = true; scene.add(ground);
 
-const points = [
-  [-88,0,-18],[-70,0,-67],[-25,0,-83],[32,0,-77],[78,0,-48],[91,0,-8],
-  [72,0,30],[83,0,62],[53,0,83],[8,0,77],[-18,0,52],[-53,0,61],
-  [-84,0,39],[-99,0,8]
-].map(p => new THREE.Vector3(...p));
-const curve = new THREE.CatmullRomCurve3(points, true, 'catmullrom', 0.35);
-const N = 700, half = 8.5;
-const left = [], right = [], centres = [];
-for (let i = 0; i < N; i++) {
-  const p = curve.getPointAt(i / N), t = curve.getTangentAt(i / N);
-  const n = new THREE.Vector3(-t.z, 0, t.x).normalize();
-  centres.push(p); left.push(p.clone().addScaledVector(n, half)); right.push(p.clone().addScaledVector(n, -half));
+const pts = [[-90,0,-15],[-75,0,-70],[-30,0,-88],[28,0,-82],[75,0,-52],[95,0,-12],[78,0,28],[88,0,58],[55,0,80],[10,0,75],[-22,0,48],[-55,0,58],[-85,0,35],[-100,0,5]];
+const curve = new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)), true, 'catmullrom', 0.32);
+const N=640, half=8.2;
+const L=[], R=[], C=[];
+for(let i=0;i<N;i++){
+  const p=curve.getPointAt(i/N), t=curve.getTangentAt(i/N);
+  const n=new THREE.Vector3(-t.z,0,t.x).normalize();
+  C.push(p); L.push(p.clone().addScaledVector(n,half)); R.push(p.clone().addScaledVector(n,-half));
 }
-function ribbon(a, b, y, material) {
-  const verts = [], idx = [];
-  for (let i = 0; i < N; i++) {
-    const p = a[i], q = b[i];
-    verts.push(p.x, y, p.z, q.x, y, q.z);
-    const j = i * 2, k = ((i + 1) % N) * 2;
-    idx.push(j, k, j + 1, k, k + 1, j + 1);
+function ribbon(a,b,y,matl){
+  const v=[],ix=[];
+  for(let i=0;i<N;i++){
+    v.push(a[i].x,y,a[i].z, b[i].x,y,b[i].z);
+    const j=i*2, k=((i+1)%N)*2;
+    ix.push(j,k,j+1, k,k+1,j+1);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-  g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, material); m.receiveShadow = true; scene.add(m); return m;
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v,3));
+  g.setIndex(ix); g.computeVertexNormals();
+  const m=new THREE.Mesh(g,matl); m.receiveShadow=true; scene.add(m); return m;
 }
-ribbon(left, right, -0.25, asphalt);
-const outerL = left.map((p, i) => p.clone().lerp(right[i], -0.12));
-const innerL = left.map((p, i) => p.clone().lerp(right[i], 0.12));
-ribbon(outerL, left, -0.22, kerbA); ribbon(right, innerL, -0.22, kerbA);
+ribbon(L,R,-0.22,asphalt);
+const oL=L.map((p,i)=>p.clone().lerp(R[i],-0.11));
+const iL=L.map((p,i)=>p.clone().lerp(R[i],0.11));
+ribbon(oL,L,-0.2,kerbW); ribbon(R,iL,-0.2,kerbW);
 
-for (let i = 0; i < N; i += 8) {
-  const j = (i + 8) % N;
-  for (const edge of [left, right]) {
-    const mid = edge[i].clone().lerp(edge[j], 0.5);
-    const box = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 0.9), i % 16 === 0 ? kerbB : kerbA);
-    box.position.set(mid.x, -0.08, mid.z);
-    box.rotation.y = Math.atan2(edge[j].x - edge[i].x, edge[j].z - edge[i].z);
-    box.castShadow = true; scene.add(box);
+for(let i=0;i<N;i+=9){
+  const j=(i+9)%N;
+  for(const e of [L,R]){
+    const mid=e[i].clone().lerp(e[j],.5);
+    const box=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.8), i%18===0?kerbR:kerbW);
+    box.position.set(mid.x,-0.06,mid.z);
+    box.rotation.y=Math.atan2(e[j].x-e[i].x, e[j].z-e[i].z);
+    box.castShadow=true; scene.add(box);
   }
 }
-function box(w, h, d, material, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+function addBox(w,h,d,m,x,y,z,ry=0){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  mesh.position.set(x,y,z); mesh.rotation.y=ry;
+  mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh); return mesh;
 }
-for (let i = 0; i < N; i += 10) {
-  for (const edge of [left, right]) {
-    const p = edge[i], t = curve.getTangentAt(i / N);
-    const b = box(2.4, 1.0, 0.4, barrier, p.x, p.y + 0.45, p.z);
-    b.rotation.y = Math.atan2(t.x, t.z);
+for(let i=0;i<N;i+=12){
+  for(const e of [L,R]){
+    const p=e[i], t=curve.getTangentAt(i/N);
+    addBox(2.2,.9,.35,barrier, p.x, p.y+.4, p.z, Math.atan2(t.x,t.z));
   }
 }
-const hillMat = mat(0x4a6a50);
-for (let i = 0; i < 50; i++) {
-  const a = i * 2.4, r = 150 + (i % 6) * 14, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 16 + (i % 4) * 7;
-  const hill = new THREE.Mesh(new THREE.ConeGeometry(15 + (i % 3) * 3, h, 6), hillMat);
-  hill.position.set(x, h / 2 - 1, z); hill.castShadow = true; scene.add(hill);
+const hillM=mat(0x4a6850);
+for(let i=0;i<40;i++){
+  const a=i*2.5, r=145+(i%5)*12, x=Math.cos(a)*r, z=Math.sin(a)*r, h=14+(i%3)*6;
+  const hmesh=new THREE.Mesh(new THREE.ConeGeometry(13+(i%2)*2,h,5),hillM);
+  hmesh.position.set(x,h/2-1,z); hmesh.castShadow=true; scene.add(hmesh);
 }
-for (let i = 0; i < 80; i++) {
-  const a = i * 2.5, r = 115 + (i % 8) * 6, x = Math.cos(a) * r, z = Math.sin(a) * r;
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 2.8, 5), mat(0x4a3828));
-  trunk.position.set(x, 1.2, z); scene.add(trunk);
-  const crown = new THREE.Mesh(new THREE.ConeGeometry(3.2, 8, 6), mat(0x1e3e28));
-  crown.position.set(x, 5.5, z); crown.castShadow = true; scene.add(crown);
+for(let i=0;i<60;i++){
+  const a=i*2.6, r=112+(i%7)*5, x=Math.cos(a)*r, z=Math.sin(a)*r;
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.28,.45,2.6,5), mat(0x3e3024));
+  tr.position.set(x,1.1,z); scene.add(tr);
+  const cr=new THREE.Mesh(new THREE.ConeGeometry(2.8,7,5), mat(0x1c3a26));
+  cr.position.set(x,5.2,z); cr.castShadow=true; scene.add(cr);
 }
 
-const car = new THREE.Group(); scene.add(car);
-const carbon = new THREE.MeshStandardMaterial({ color: 0x101820, roughness: 0.32, metalness: 0.78 });
-const red = new THREE.MeshStandardMaterial({ color: 0xe83e32, roughness: 0.28, metalness: 0.4 });
-const rubber = mat(0x111213, 0.95);
-const metal = new THREE.MeshStandardMaterial({ color: 0x88929a, roughness: 0.25, metalness: 0.82 });
-function cmesh(geo, m, x, y, z, rx = 0, ry = 0, rz = 0) {
-  const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz);
-  o.castShadow = true; o.receiveShadow = true; car.add(o); return o;
+const car=new THREE.Group(); scene.add(car);
+const carbon=new THREE.MeshStandardMaterial({color:0x0e161e, roughness:.3, metalness:.75});
+const body=new THREE.MeshStandardMaterial({color:0xe03a2e, roughness:.26, metalness:.38});
+const rubber=mat(0x0e0f10,.96);
+const metal=new THREE.MeshStandardMaterial({color:0x7a868e, roughness:.22, metalness:.8});
+function cm(geo,m,x,y,z,rx=0,ry=0,rz=0){
+  const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz);
+  o.castShadow=true; o.receiveShadow=true; car.add(o); return o;
 }
-cmesh(new THREE.ConeGeometry(0.9, 5.2, 5), red, 0, 0.65, 0, Math.PI / 2, 0, 0).scale.set(1.05, 1, 0.65);
-cmesh(new THREE.BoxGeometry(1.45, 0.4, 2.8), carbon, 0, 0.8, 0.1);
-cmesh(new THREE.BoxGeometry(2.3, 0.12, 0.8), red, 0, 0.4, -2.5);
-cmesh(new THREE.BoxGeometry(3.5, 0.12, 0.5), carbon, 0, 1.3, 2.3);
-cmesh(new THREE.BoxGeometry(3.1, 0.08, 0.32), red, 0, 1.18, 2.25);
-cmesh(new THREE.CylinderGeometry(0.5, 0.62, 0.15, 20), carbon, 0, 1.05, 0.05, Math.PI / 2);
-cmesh(new THREE.TorusGeometry(0.72, 0.07, 8, 28, Math.PI * 1.5), metal, 0, 1.68, 0.25, Math.PI / 2, 0, Math.PI / 2);
-const wheels = [];
-for (const x of [-1.1, 1.1]) for (const z of [-1.75, 1.6]) {
-  const pivot = new THREE.Group(); pivot.position.set(x, 0.55, z); car.add(pivot);
-  const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.32, 24), rubber);
-  tyre.rotation.z = Math.PI / 2; tyre.castShadow = true; pivot.add(tyre);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 16), metal);
-  hub.rotation.z = Math.PI / 2; pivot.add(hub); wheels.push({ pivot, tyre, z });
+cm(new THREE.ConeGeometry(.85,4.8,5), body, 0,.6,0, Math.PI/2,0,0).scale.set(1.08,1,.62);
+cm(new THREE.BoxGeometry(1.4,.38,2.6), carbon, 0,.75,.05);
+cm(new THREE.BoxGeometry(2.2,.1,.7), body, 0,.38,-2.35);
+cm(new THREE.BoxGeometry(3.3,.1,.45), carbon, 0,1.22,2.15);
+cm(new THREE.BoxGeometry(2.9,.07,.28), body, 0,1.12,2.1);
+cm(new THREE.CylinderGeometry(.48,.58,.14,18), carbon, 0,.98,.02, Math.PI/2);
+cm(new THREE.TorusGeometry(.68,.065,7,26,Math.PI*1.45), metal, 0,1.58,.22, Math.PI/2,0,Math.PI/2);
+const wheels=[];
+for(const x of [-1.05,1.05]) for(const z of [-1.65,1.5]){
+  const piv=new THREE.Group(); piv.position.set(x,.5,z); car.add(piv);
+  const ty=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,20), rubber);
+  ty.rotation.z=Math.PI/2; ty.castShadow=true; piv.add(ty);
+  const hb=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.32,14), metal);
+  hb.rotation.z=Math.PI/2; piv.add(hb);
+  wheels.push({piv,ty,z});
 }
-for (const x of [-0.8, 0.8]) cmesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 6), metal, x, 0.55, -0.05, 0, 0, Math.PI / 2);
-car.scale.setScalar(1.05);
+for(const x of [-.75,.75]) cm(new THREE.CylinderGeometry(.035,.035,2.1,5), metal, x,.5,-.05, 0,0,Math.PI/2);
+car.scale.setScalar(1.08);
 
-const rainCount = 6000;
-const rainGeo = new THREE.BufferGeometry();
-const rainPos = new Float32Array(rainCount * 3);
-const rainVel = new Float32Array(rainCount);
-for (let i = 0; i < rainCount; i++) {
-  rainPos[i * 3] = (Math.random() - 0.5) * 260;
-  rainPos[i * 3 + 1] = Math.random() * 100 + 5;
-  rainPos[i * 3 + 2] = (Math.random() - 0.5) * 260;
-  rainVel[i] = 0.7 + Math.random() * 0.6;
+const rN=5000;
+const rG=new THREE.BufferGeometry();
+const rP=new Float32Array(rN*3), rV=new Float32Array(rN);
+for(let i=0;i<rN;i++){
+  rP[i*3]=(Math.random()-.5)*240; rP[i*3+1]=Math.random()*90+4; rP[i*3+2]=(Math.random()-.5)*240;
+  rV[i]=.65+Math.random()*.55;
 }
-rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xd0e0f0, size: 0.25, transparent: true, opacity: 0.6, depthWrite: false }));
+rG.setAttribute('position', new THREE.BufferAttribute(rP,3));
+const rain=new THREE.Points(rG, new THREE.PointsMaterial({color:0xc8d8e8, size:.22, transparent:true, opacity:.55, depthWrite:false}));
 scene.add(rain);
 
-const keys = {}; let touch = {}; let camMode = 0, paused = false;
-const startU = 0.02, trackLength = curve.getLength(), roadHalf = 8.5;
-function trackPoint(u, offset = 0) {
-  const p = curve.getPointAt((u + 1) % 1), t = curve.getTangentAt((u + 1) % 1);
-  return p.add(new THREE.Vector3(-t.z, 0, t.x).multiplyScalar(offset));
-}
-const player = { pos: curve.getPointAt(startU), yaw: 0, speed: 0, steer: 0, progress: startU, previousProgress: startU, lap: 1, offTrack: 0 };
-const startTangent = curve.getTangentAt(startU);
-player.yaw = Math.atan2(-startTangent.x, -startTangent.z);
-car.position.copy(player.pos); car.position.y = 0.05; car.rotation.y = player.yaw;
+const keys={}, touch={}; let cam=0, paused=false;
+const startU=.025, tLen=curve.getLength(), rHalf=8.2;
+function tp(u,off=0){ const p=curve.getPointAt((u+1)%1), t=curve.getTangentAt((u+1)%1); return p.add(new THREE.Vector3(-t.z,0,t.x).multiplyScalar(off)); }
+const pl={pos:curve.getPointAt(startU), yaw:0, spd:0, steer:0, prog:startU, prev:startU, lap:1, off:0};
+const st=curve.getTangentAt(startU); pl.yaw=Math.atan2(-st.x,-st.z);
+car.position.copy(pl.pos); car.position.y=.04; car.rotation.y=pl.yaw;
 
-const aiColors = [0x2466a8, 0xe5e8ed, 0xe1a52a, 0x7545a5, 0x1c9277, 0xd14a61];
-const opponents = [];
-for (let i = 0; i < 8; i++) {
-  const body = car.clone(true);
-  body.traverse(o => { if (o.isMesh && o.material === red) o.material = mat(aiColors[i % aiColors.length], 0.3, 0.35); });
-  scene.add(body);
-  const offset = ((i % 3) - 1) * 1.6, progress = startU - (Math.floor(i / 3) + 1) * 0.012;
-  const pos = trackPoint(progress, offset), tan = curve.getTangentAt((progress + 1) % 1);
-  opponents.push({ mesh: body, pos, yaw: Math.atan2(-tan.x, -tan.z), speed: 0, steer: 0, progress: (progress + 1) % 1, previousProgress: (progress + 1) % 1, lap: 1, offset, skill: 0.9 + (i % 4) * 0.02 });
+const cols=[0x1e5aa0,0xe8eaf0,0xe0a028,0x6a3a98,0x188a6a,0xc84058];
+const ais=[];
+for(let i=0;i<7;i++){
+  const b=car.clone(true);
+  b.traverse(o=>{ if(o.isMesh && o.material===body) o.material=mat(cols[i%cols.length],.28,.32); });
+  scene.add(b);
+  const off=((i%3)-1)*1.5, pr=startU-(Math.floor(i/3)+1)*.011;
+  const pos=tp(pr,off), tn=curve.getTangentAt((pr+1)%1);
+  ais.push({mesh:b, pos, yaw:Math.atan2(-tn.x,-tn.z), spd:0, steer:0, prog:(pr+1)%1, prev:(pr+1)%1, lap:1, off, skill:.88+(i%3)*.03});
 }
 
-addEventListener('keydown', e => {
-  keys[e.key.toLowerCase()] = true;
-  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
-  if (e.key.toLowerCase() === 'c') camMode = (camMode + 1) % 3;
-  if (e.key.toLowerCase() === 'r') reset();
-  if (e.key === 'Escape') paused = !paused;
+addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
+  if(e.key.toLowerCase()==='c') cam=(cam+1)%3;
+  if(e.key.toLowerCase()==='r') reset();
+  if(e.key==='Escape') paused=!paused;
 });
-addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-document.querySelectorAll('.touchbtn').forEach(b => {
-  const k = b.dataset.key;
-  const on = e => { e.preventDefault(); touch[k] = true; };
-  const off = e => { e.preventDefault(); touch[k] = false; };
-  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
-  b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('.touchbtn').forEach(b=>{
+  const k=b.dataset.key;
+  const on=e=>{e.preventDefault(); touch[k]=true;};
+  const off=e=>{e.preventDefault(); touch[k]=false;};
+  b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off);
+  b.addEventListener('pointercancel',off); b.addEventListener('pointerleave',off);
 });
-function wrapAngle(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
-function nearestTrack(pos) {
-  let best = Infinity, bi = 0;
-  for (let i = 0; i < N; i++) {
-    const dx = pos.x - centres[i].x, dz = pos.z - centres[i].z, d = dx * dx + dz * dz;
-    if (d < best) { best = d; bi = i; }
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function near(pos){
+  let best=1e9, bi=0;
+  for(let i=0;i<N;i++){
+    const dx=pos.x-C[i].x, dz=pos.z-C[i].z, d=dx*dx+dz*dz;
+    if(d<best){best=d; bi=i;}
   }
-  const u = bi / N, p = centres[bi], t = curve.getTangentAt(u), nx = -t.z, nz = t.x;
-  return { u, dist: Math.sqrt(best), lateral: (pos.x - p.x) * nx + (pos.z - p.z) * nz, tangent: t };
+  const u=bi/N, p=C[bi], t=curve.getTangentAt(u), nx=-t.z, nz=t.x;
+  return {u, dist:Math.sqrt(best), lat:(pos.x-p.x)*nx+(pos.z-p.z)*nz, tan:t};
 }
-function reset() {
-  player.pos = curve.getPointAt(player.progress);
-  const t = curve.getTangentAt(player.progress);
-  player.yaw = Math.atan2(-t.x, -t.z); player.speed = 0; player.steer = 0; player.offTrack = 0;
-  car.position.copy(player.pos); car.rotation.y = player.yaw;
+function reset(){
+  pl.pos=curve.getPointAt(pl.prog);
+  const t=curve.getTangentAt(pl.prog);
+  pl.yaw=Math.atan2(-t.x,-t.z); pl.spd=0; pl.steer=0; pl.off=0;
+  car.position.copy(pl.pos); car.rotation.y=pl.yaw;
 }
-function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-const clock = new THREE.Clock(); let acc = 0, lapToast = 0;
-function stepPlayer(dt) {
-  const throttle = (keys.w || keys.arrowup || touch.gas) ? 1 : 0, brake = (keys.s || keys.arrowdown || touch.brake) ? 1 : 0;
-  const leftKey = keys.a || keys.arrowleft || touch.left, rightKey = keys.d || keys.arrowright || touch.right;
-  const steerInput = (rightKey ? 1 : 0) - (leftKey ? 1 : 0);
-  player.steer += (steerInput - player.steer) * Math.min(1, dt * 9);
-  const drag = 0.0028 * player.speed * player.speed, engine = throttle * (27 * (1 - player.speed / 102));
-  player.speed = clamp(player.speed + (engine - brake * 43 - (keys[' '] ? 18 : 0) - drag) * dt, 0, 91);
-  const steerAngle = player.steer * 0.43 * (1 - 0.48 * clamp(player.speed / 90, 0, 1));
-  player.yaw += (-player.speed / 3.25 * Math.tan(steerAngle)) * dt;
-  player.pos.x += -Math.sin(player.yaw) * player.speed * dt; player.pos.z += -Math.cos(player.yaw) * player.speed * dt;
-  const tr = nearestTrack(player.pos); player.previousProgress = player.progress; player.progress = tr.u;
-  if (player.previousProgress > 0.85 && player.progress < 0.15 && player.speed > 7) {
-    player.lap++; if (player.lap > 3) { paused = true; document.querySelector('#status').textContent = 'SESSION COMPLETE · 3 laps finished'; }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const clock=new THREE.Clock(); let acc=0, toast=0;
+function stepPl(dt){
+  const thr=(keys.w||keys.arrowup||touch.gas)?1:0, brk=(keys.s||keys.arrowdown||touch.brake)?1:0;
+  const l=keys.a||keys.arrowleft||touch.left, r=keys.d||keys.arrowright||touch.right;
+  const si=(r?1:0)-(l?1:0);
+  pl.steer+=(si-pl.steer)*Math.min(1,dt*8.5);
+  const drag=.0026*pl.spd*pl.spd, eng=thr*(26*(1-pl.spd/100));
+  pl.spd=clamp(pl.spd+(eng-brk*42-(keys[' ']?16:0)-drag)*dt, 0, 88);
+  const sa=pl.steer*.42*(1-.45*clamp(pl.spd/88,0,1));
+  pl.yaw+=(-pl.spd/3.2*Math.tan(sa))*dt;
+  pl.pos.x+=-Math.sin(pl.yaw)*pl.spd*dt; pl.pos.z+=-Math.cos(pl.yaw)*pl.spd*dt;
+  const tr=near(pl.pos); pl.prev=pl.prog; pl.prog=tr.u;
+  if(pl.prev>.86 && pl.prog<.14 && pl.spd>6){
+    pl.lap++; if(pl.lap>3){ paused=true; document.querySelector('#status').textContent='Session complete'; }
   }
-  if (Math.abs(tr.lateral) > roadHalf - 1.0) {
-    player.offTrack = Math.min(1, player.offTrack + dt * 2);
-    player.speed = Math.max(0, player.speed - (12 + player.speed * 0.16) * dt);
-    const p = curve.getPointAt(tr.u), nx = -tr.tangent.z, nz = tr.tangent.x;
-    const excess = Math.abs(tr.lateral) - (roadHalf - 1.0);
-    player.pos.x -= nx * Math.sign(tr.lateral) * excess * 0.22; player.pos.z -= nz * Math.sign(tr.lateral) * excess * 0.22;
-  } else player.offTrack = Math.max(0, player.offTrack - dt);
-  if (tr.dist > 22) { reset(); document.querySelector('#status').textContent = 'TRACK RECOVERY · Vehicle returned safely'; lapToast = 2; }
-  car.position.set(player.pos.x, 0.05, player.pos.z); car.rotation.y = player.yaw;
-  for (const w of wheels) { w.pivot.rotation.y = w.z > 0 ? -player.steer * 0.28 : 0; w.tyre.rotation.x -= player.speed * dt * 1.8; }
+  if(Math.abs(tr.lat)>rHalf-.8){
+    pl.off=Math.min(1,pl.off+dt*1.8);
+    pl.spd=Math.max(0,pl.spd-(10+pl.spd*.14)*dt);
+    const p=curve.getPointAt(tr.u), nx=-tr.tan.z, nz=tr.tan.x;
+    const ex=Math.abs(tr.lat)-(rHalf-.8);
+    pl.pos.x-=nx*Math.sign(tr.lat)*ex*.2; pl.pos.z-=nz*Math.sign(tr.lat)*ex*.2;
+  } else pl.off=Math.max(0,pl.off-dt);
+  if(tr.dist>20){ reset(); document.querySelector('#status').textContent='Recovered to track'; toast=1.5; }
+  car.position.set(pl.pos.x,.04,pl.pos.z); car.rotation.y=pl.yaw;
+  for(const w of wheels){ w.piv.rotation.y=w.z>0?-pl.steer*.26:0; w.ty.rotation.x-=pl.spd*dt*1.7; }
 }
-function stepAI(ai, dt) {
-  const lookDist = 12 + ai.speed * 0.24, targetU = (ai.progress + lookDist / trackLength) % 1, target = trackPoint(targetU, ai.offset);
-  const dx = target.x - ai.pos.x, dz = target.z - ai.pos.z, desired = Math.atan2(-dx, -dz), err = wrapAngle(desired - ai.yaw);
-  ai.steer = clamp(-err * 1.65, -1, 1);
-  const ahead = curve.getTangentAt((ai.progress + 0.018) % 1), here = curve.getTangentAt(ai.progress);
-  const bend = Math.acos(clamp(here.dot(ahead), -1, 1)); const targetSpeed = clamp(88 - bend * 105, 38, 87) * ai.skill;
-  const accel = ai.speed < targetSpeed ? 19 : -31; ai.speed = clamp(ai.speed + accel * dt, 0, targetSpeed);
-  const steerAngle = ai.steer * 0.39 * (1 - 0.4 * ai.speed / 90); ai.yaw += (-ai.speed / 3.3 * Math.tan(steerAngle)) * dt;
-  ai.pos.x += -Math.sin(ai.yaw) * ai.speed * dt; ai.pos.z += -Math.cos(ai.yaw) * ai.speed * dt;
-  const tr = nearestTrack(ai.pos); ai.previousProgress = ai.progress; ai.progress = tr.u; if (ai.previousProgress > 0.85 && ai.progress < 0.15) ai.lap++;
-  const p = curve.getPointAt(tr.u), t = tr.tangent, nx = -t.z, nz = t.x;
-  if (Math.abs(tr.lateral) > roadHalf - 1.3) { ai.pos.x -= nx * Math.sign(tr.lateral) * 0.3; ai.pos.z -= nz * Math.sign(tr.lateral) * 0.3; ai.speed *= 0.985; }
-  if (tr.dist > 18) { ai.pos.copy(trackPoint(tr.u, ai.offset)); ai.yaw = Math.atan2(-t.x, -t.z); ai.speed *= 0.65; }
-  ai.mesh.position.set(ai.pos.x, 0.05, ai.pos.z); ai.mesh.rotation.y = ai.yaw;
+function stepAI(ai,dt){
+  const ld=11+ai.spd*.22, tu=(ai.prog+ld/tLen)%1, tg=tp(tu,ai.off);
+  const dx=tg.x-ai.pos.x, dz=tg.z-ai.pos.z, des=Math.atan2(-dx,-dz), err=wrap(des-ai.yaw);
+  ai.steer=clamp(-err*1.6,-1,1);
+  const ah=curve.getTangentAt((ai.prog+.016)%1), hr=curve.getTangentAt(ai.prog);
+  const bend=Math.acos(clamp(hr.dot(ah),-1,1));
+  const ts=clamp(84-bend*100,36,84)*ai.skill;
+  const ac=ai.spd<ts?18:-28; ai.spd=clamp(ai.spd+ac*dt,0,ts);
+  const sa=ai.steer*.38*(1-.38*ai.spd/88); ai.yaw+=(-ai.spd/3.25*Math.tan(sa))*dt;
+  ai.pos.x+=-Math.sin(ai.yaw)*ai.spd*dt; ai.pos.z+=-Math.cos(ai.yaw)*ai.spd*dt;
+  const tr=near(ai.pos); ai.prev=ai.prog; ai.prog=tr.u;
+  if(ai.prev>.86 && ai.prog<.14) ai.lap++;
+  const p=curve.getPointAt(tr.u), t=tr.tan, nx=-t.z, nz=t.x;
+  if(Math.abs(tr.lat)>rHalf-1.1){ ai.pos.x-=nx*Math.sign(tr.lat)*.28; ai.pos.z-=nz*Math.sign(tr.lat)*.28; ai.spd*=.99; }
+  if(tr.dist>16){ ai.pos.copy(tp(tr.u,ai.off)); ai.yaw=Math.atan2(-t.x,-t.z); ai.spd*=.7; }
+  ai.mesh.position.set(ai.pos.x,.04,ai.pos.z); ai.mesh.rotation.y=ai.yaw;
 }
-function frame() {
+function frame(){
   requestAnimationFrame(frame);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  if (!paused) {
-    acc += dt; const fixed = 1 / 120; let loops = 0;
-    while (acc >= fixed && loops++ < 8) {
-      stepPlayer(fixed); for (const ai of opponents) stepAI(ai, fixed);
-      acc -= fixed;
-    }
+  const dt=Math.min(clock.getDelta(),.05);
+  if(!paused){
+    acc+=dt; const fix=1/100; let n=0;
+    while(acc>=fix && n++<6){ stepPl(fix); for(const a of ais) stepAI(a,fix); acc-=fix; }
   }
-  const rp = rain.geometry.attributes.position.array;
-  for (let i = 0; i < rainCount; i++) {
-    rp[i * 3 + 1] -= rainVel[i] * 1.6;
-    if (rp[i * 3 + 1] < -1) { rp[i * 3 + 1] = 100 + Math.random() * 15; rp[i * 3] = (Math.random() - 0.5) * 260; rp[i * 3 + 2] = (Math.random() - 0.5) * 260; }
+  const rp=rain.geometry.attributes.position.array;
+  for(let i=0;i<rN;i++){
+    rp[i*3+1]-=rV[i]*1.5;
+    if(rp[i*3+1]<-1){ rp[i*3+1]=90+Math.random()*12; rp[i*3]=(Math.random()-.5)*240; rp[i*3+2]=(Math.random()-.5)*240; }
   }
-  rain.geometry.attributes.position.needsUpdate = true;
+  rain.geometry.attributes.position.needsUpdate=true;
 
-  const p = player.pos; let desired, look;
-  if (camMode === 0) { desired = new THREE.Vector3(0, 4.8, 10); look = new THREE.Vector3(0, 0.8, -4); }
-  else if (camMode === 1) { desired = new THREE.Vector3(0, 2.4, 5.5); look = new THREE.Vector3(0, 0.8, -6); }
-  else { desired = new THREE.Vector3(0, 1.4, -0.2); look = new THREE.Vector3(0, 1.3, -10); }
-  desired.applyAxisAngle(new THREE.Vector3(0, 1, 0), player.yaw).add(p);
-  look.applyAxisAngle(new THREE.Vector3(0, 1, 0), player.yaw).add(p);
-  camera.position.lerp(desired, 0.12); camera.lookAt(look);
+  const p=pl.pos; let des, look;
+  if(cam===0){ des=new THREE.Vector3(0,4.6,9.5); look=new THREE.Vector3(0,.7,-3.5); }
+  else if(cam===1){ des=new THREE.Vector3(0,2.2,5.2); look=new THREE.Vector3(0,.7,-5.5); }
+  else { des=new THREE.Vector3(0,1.35,-.15); look=new THREE.Vector3(0,1.25,-9); }
+  des.applyAxisAngle(new THREE.Vector3(0,1,0), pl.yaw).add(p);
+  look.applyAxisAngle(new THREE.Vector3(0,1,0), pl.yaw).add(p);
+  camera.position.lerp(des,.13); camera.lookAt(look);
 
-  const order = [{ progress: player.progress, lap: player.lap, isPlayer: true }, ...opponents.map(a => ({ progress: a.progress, lap: a.lap }))].sort((a, b) => (b.lap + b.progress) - (a.lap + a.progress));
-  const place = order.findIndex(x => x.isPlayer) + 1;
-  document.querySelector('#position').textContent = `P${place} / ${opponents.length + 1}`;
-  document.querySelector('#speed').textContent = String(Math.round(player.speed * 3.6)).padStart(3, '0');
-  document.querySelector('#rpm').style.width = (18 + (player.speed / 91) * 82) + '%';
-  document.querySelector('#gear').textContent = String(Math.max(1, Math.min(8, Math.floor(player.speed / 12) + 1)));
-  document.querySelector('#lap').textContent = Math.min(player.lap, 3) + ' / 3';
-  if (lapToast > 0) lapToast -= dt;
-  else if (player.offTrack > 0.2) document.querySelector('#status').textContent = 'OFF TRACK · Reduced grip';
-  else document.querySelector('#status').textContent = paused ? 'PAUSED · Press Escape to resume' : 'PRACTICE RACE · AI opponents';
+  const ord=[{prog:pl.prog,lap:pl.lap,me:true}, ...ais.map(a=>({prog:a.prog,lap:a.lap}))].sort((a,b)=>(b.lap+b.prog)-(a.lap+a.prog));
+  const place=ord.findIndex(x=>x.me)+1;
+  document.querySelector('#position').textContent=`P${place}`;
+  document.querySelector('#speed').textContent=String(Math.round(pl.spd*3.6)).padStart(3,'0');
+  document.querySelector('#rpm').style.width=(20+(pl.spd/88)*75)+'%';
+  document.querySelector('#gear').textContent=String(Math.max(1,Math.min(7,Math.floor(pl.spd/13)+1)));
+  document.querySelector('#lap').textContent=Math.min(pl.lap,3)+' / 3';
+  if(toast>0) toast-=dt;
+  else if(pl.off>.25) document.querySelector('#status').textContent='Off track · reduced grip';
+  else document.querySelector('#status').textContent=paused?'Paused':'Free Practice · AI field';
 
   renderer.render(scene, camera);
 }
 frame();
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 </script>
 </body>
 </html>
