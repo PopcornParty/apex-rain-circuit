@@ -22,6 +22,7 @@
 .pad{display:flex;gap:6px}.touchbtn{pointer-events:auto;min-width:64px;height:58px;padding:0 12px;border-radius:13px;border:1px solid #ffffff35;background:linear-gradient(180deg,#243747ee,#0b1826ee);color:#fff;font-size:12px;font-weight:900;letter-spacing:.08em;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 5px 16px #0008;}
 .touchbtn.active{transform:translateY(2px);filter:brightness(1.2);}
 .touchbtn.gas{height:76px;min-width:76px;background:linear-gradient(180deg,#159b78,#07513f);border-color:#45d9b1}.touchbtn.brake{height:76px;min-width:76px;background:linear-gradient(180deg,#bd443e,#70201f);border-color:#ef8179}
+#credit{position:fixed;bottom:4px;right:8px;font-size:7px;color:#4a5a68;z-index:10}
 @media(max-width:680px){#help{display:none}#touch{display:flex}#bottom{bottom:92px}#status{bottom:88px}#hud{top:38px;left:6px}.panel{min-width:56px;padding:4px 6px}}
 </style>
 </head>
@@ -35,10 +36,12 @@
 </div>
 <div id="help">W/↑ gas · S/↓ brake<br>A/D steer · C cam<br>R reset · Esc pause</div>
 <div id="bottom"><div><div class="unit">SPEED</div><div><span id="speed">000</span> <span class="unit">KM/H</span></div></div><div id="gear">1</div><div><div class="unit">RPM</div><div class="dash"><i id="rpm"></i></div></div></div>
-<div id="status">Practice</div>
+<div id="status">Loading car…</div>
 <div id="touch"><div class="pad"><button class="touchbtn" type="button" data-key="left" aria-label="Steer left">LEFT</button><button class="touchbtn" type="button" data-key="right" aria-label="Steer right">RIGHT</button></div><div class="pad"><button class="touchbtn brake" type="button" data-key="brake" aria-label="Brake">BRAKE</button><button class="touchbtn gas" type="button" data-key="gas" aria-label="Accelerate">GO</button></div></div>
+<div id="credit">Car: vinish.dev (CC BY 4.0)</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 const host = document.querySelector('#view');
 const scene = new THREE.Scene();
@@ -65,9 +68,7 @@ sun.shadow.camera.left = -140; sun.shadow.camera.right = 140;
 sun.shadow.camera.top = 140; sun.shadow.camera.bottom = -140;
 sun.shadow.bias = -0.0005;
 scene.add(sun);
-const fillLight = new THREE.DirectionalLight(0x5a88a8, 0.35);
-fillLight.position.set(40, 18, -45);
-scene.add(fillLight);
+scene.add(new THREE.DirectionalLight(0x5a88a8, 0.35).position.set(40, 18, -45));
 
 const mat = (c, r=0.6, m=0.1) => new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m});
 const grass = mat(0x243c30, 0.88);
@@ -140,183 +141,176 @@ for(let i=0;i<38;i++){
   cr.position.set(x,4.2,z); cr.castShadow=true; scene.add(cr);
 }
 
-const car=new THREE.Group(); scene.add(car);
-const carbon=new THREE.MeshStandardMaterial({color:0x0a1218, roughness:.25, metalness:.7});
-const body=new THREE.MeshStandardMaterial({color:0xd83428, roughness:.22, metalness:.32});
-const rubber=mat(0x0a0b0c,.94);
-const metal=new THREE.MeshStandardMaterial({color:0x627078, roughness:.18, metalness:.75});
-function cm(geo,m,x,y,z,rx=0,ry=0,rz=0){
-  const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz);
-  o.castShadow=true; o.receiveShadow=true; car.add(o); return o;
-}
-cm(new THREE.ConeGeometry(.72,4.0,6), body, 0,.5,0, -Math.PI/2,0,0).scale.set(1.12,1,.55);
-cm(new THREE.BoxGeometry(1.22,.3,2.2), carbon, 0,.64,0);
-cm(new THREE.BoxGeometry(.38,.22,1.25), carbon, -0.76,.62,.12);
-cm(new THREE.BoxGeometry(.38,.22,1.25), carbon, 0.76,.62,.12);
-cm(new THREE.BoxGeometry(1.9,.07,.55), body, 0,.3,-1.95);
-cm(new THREE.BoxGeometry(.1,.18,.42), carbon, -0.88,.42,-1.88);
-cm(new THREE.BoxGeometry(.1,.18,.42), carbon, 0.88,.42,-1.88);
-cm(new THREE.BoxGeometry(2.85,.08,.36), carbon, 0,1.05,1.82);
-cm(new THREE.BoxGeometry(2.5,.05,.22), body, 0,.96,1.78);
-cm(new THREE.BoxGeometry(.08,.48,.3), carbon, -1.32,.82,1.82);
-cm(new THREE.BoxGeometry(.08,.48,.3), carbon, 1.32,.82,1.82);
-cm(new THREE.CylinderGeometry(.38,.46,.1,14), carbon, 0,.84,-0.02, Math.PI/2);
-cm(new THREE.BoxGeometry(.26,.2,.6), carbon, 0,1.15,.25);
-cm(new THREE.TorusGeometry(.56,.048,5,20,Math.PI*1.35), metal, 0,1.35,.15, Math.PI/2,0,Math.PI/2);
-const wheels=[];
-for(const x of [-0.92,0.92]) for(const z of [-1.42,1.28]){
-  const piv=new THREE.Group(); piv.position.set(x,.42,z); car.add(piv);
-  const ty=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.26,16), rubber);
-  ty.rotation.z=Math.PI/2; ty.castShadow=true; piv.add(ty);
-  const hb=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.28,10), metal);
-  hb.rotation.z=Math.PI/2; piv.add(hb);
-  wheels.push({piv,ty,z});
-}
-for(const x of [-.65,.65]) cm(new THREE.CylinderGeometry(.025,.025,1.7,4), metal, x,.42,0, 0,0,Math.PI/2);
-car.scale.setScalar(1.04);
+let carTemplate = null;
+const loader = new GLTFLoader();
+loader.load('https://models.vinish.dev/racing/formula-racer.glb', (gltf) => {
+  carTemplate = gltf.scene;
+  carTemplate.traverse(o => {
+    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
+  carTemplate.scale.setScalar(0.95);
+  carTemplate.rotation.y = Math.PI;
+  document.querySelector('#status').textContent = 'Practice';
+  spawnCars();
+}, undefined, (err) => {
+  document.querySelector('#status').textContent = 'Car load failed';
+  console.error(err);
+});
 
-const rN=3600;
-const rG=new THREE.BufferGeometry();
-const rP=new Float32Array(rN*3), rV=new Float32Array(rN);
-for(let i=0;i<rN;i++){
-  rP[i*3]=(Math.random()-.5)*200; rP[i*3+1]=Math.random()*70+2; rP[i*3+2]=(Math.random()-.5)*200;
-  rV[i]=.55+Math.random()*.45;
+const car = new THREE.Group(); scene.add(car);
+const ais = [];
+function spawnCars() {
+  if (!carTemplate) return;
+  const pModel = carTemplate.clone();
+  car.add(pModel);
+  const cols = [0x1648a0, 0xe0e2e8, 0xd09018, 0x542888, 0x106858];
+  for (let i = 0; i < 5; i++) {
+    const aiModel = carTemplate.clone();
+    aiModel.traverse(o => {
+      if (o.isMesh && o.material) {
+        o.material = o.material.clone();
+        if (o.material.color) o.material.color.setHex(cols[i % cols.length]);
+      }
+    });
+    const aiGroup = new THREE.Group();
+    aiGroup.add(aiModel);
+    scene.add(aiGroup);
+    const off = ((i % 3) - 1) * 1.3, pr = startU - (Math.floor(i / 3) + 1) * 0.009;
+    const pos = tp(pr, off), tn = curve.getTangentAt((pr + 1) % 1);
+    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 1, off, skill: 0.86 + (i % 2) * 0.05 });
+  }
+  car.position.copy(pl.pos); car.position.y = 0.025; car.rotation.y = pl.yaw;
 }
-rG.setAttribute('position', new THREE.BufferAttribute(rP,3));
-const rain=new THREE.Points(rG, new THREE.PointsMaterial({color:0xa8b8c8, size:.18, transparent:true, opacity:.45, depthWrite:false}));
+
+const rN = 3600;
+const rG = new THREE.BufferGeometry();
+const rP = new Float32Array(rN * 3), rV = new Float32Array(rN);
+for (let i = 0; i < rN; i++) {
+  rP[i * 3] = (Math.random() - 0.5) * 200; rP[i * 3 + 1] = Math.random() * 70 + 2; rP[i * 3 + 2] = (Math.random() - 0.5) * 200;
+  rV[i] = 0.55 + Math.random() * 0.45;
+}
+rG.setAttribute('position', new THREE.BufferAttribute(rP, 3));
+const rain = new THREE.Points(rG, new THREE.PointsMaterial({ color: 0xa8b8c8, size: 0.18, transparent: true, opacity: 0.45, depthWrite: false }));
 scene.add(rain);
 
-const keys={}, touch={}; let cam=0, paused=false;
-const startU=.035, tLen=curve.getLength(), rHalf=7.4;
-function tp(u,off=0){ const p=curve.getPointAt((u+1)%1), t=curve.getTangentAt((u+1)%1); return p.add(new THREE.Vector3(-t.z,0,t.x).multiplyScalar(off)); }
-const pl={pos:curve.getPointAt(startU), yaw:0, spd:0, steer:0, prog:startU, prev:startU, lap:1, off:0};
-const st=curve.getTangentAt(startU); pl.yaw=Math.atan2(-st.x,-st.z);
-car.position.copy(pl.pos); car.position.y=.025; car.rotation.y=pl.yaw;
+const keys = {}, touch = {}; let cam = 0, paused = false;
+const startU = 0.035, tLen = curve.getLength(), rHalf = 7.4;
+function tp(u, off = 0) { const p = curve.getPointAt((u + 1) % 1), t = curve.getTangentAt((u + 1) % 1); return p.add(new THREE.Vector3(-t.z, 0, t.x).multiplyScalar(off)); }
+const pl = { pos: curve.getPointAt(startU), yaw: 0, spd: 0, steer: 0, prog: startU, prev: startU, lap: 1, off: 0 };
+const st = curve.getTangentAt(startU); pl.yaw = Math.atan2(-st.x, -st.z);
 
-const cols=[0x1648a0,0xe0e2e8,0xd09018,0x542888,0x106858,0xb83048];
-const ais=[];
-for(let i=0;i<11;i++){
-  const b=car.clone(true);
-  b.traverse(o=>{ if(o.isMesh && o.material===body) o.material=mat(cols[i%cols.length],.24,.28); });
-  scene.add(b);
-  const off=((i%3)-1)*1.5, pr=startU-(Math.floor(i/3)+1)*.018;
-  const pos=tp(pr,off), tn=curve.getTangentAt((pr+1)%1);
-  ais.push({mesh:b, pos, yaw:Math.atan2(-tn.x,-tn.z), spd:0, steer:0, prog:(pr+1)%1, prev:(pr+1)%1, lap:1, off, skill:.86+(i%2)*.05});
-}
-
-addEventListener('keydown',e=>{
-  keys[e.key.toLowerCase()]=true;
-  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
-  if(e.key.toLowerCase()==='c') cam=(cam+1)%3;
-  if(e.key.toLowerCase()==='r') reset();
-  if(e.key==='Escape') paused=!paused;
+addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault();
+  if (e.key.toLowerCase() === 'c') cam = (cam + 1) % 3;
+  if (e.key.toLowerCase() === 'r') reset();
+  if (e.key === 'Escape') paused = !paused;
 });
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 addEventListener('blur',()=>{for(const k in keys) keys[k]=false; for(const k in touch) touch[k]=false;});
-document.querySelectorAll('.touchbtn').forEach(b=>{
-  const k=b.dataset.key;
-  const on=e=>{e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch{} touch[k]=true; b.classList.add('active');};
-  const off=e=>{e.preventDefault(); touch[k]=false; b.classList.remove('active');};
-  b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off);
-  b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off);
+document.querySelectorAll('.touchbtn').forEach(b => {
+  const k = b.dataset.key;
+  const on = e => { e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch{} touch[k] = true; b.classList.add('active'); };
+  const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('active'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
+  b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
 });
-const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-function near(pos){
-  let best=1e9, bi=0;
-  for(let i=0;i<N;i++){
-    const dx=pos.x-C[i].x, dz=pos.z-C[i].z, d=dx*dx+dz*dz;
-    if(d<best){best=d; bi=i;}
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+function near(pos) {
+  let best = 1e9, bi = 0;
+  for (let i = 0; i < N; i++) {
+    const dx = pos.x - C[i].x, dz = pos.z - C[i].z, d = dx * dx + dz * dz;
+    if (d < best) { best = d; bi = i; }
   }
-  const u=bi/N, p=C[bi], t=curve.getTangentAt(u), nx=-t.z, nz=t.x;
-  return {u, dist:Math.sqrt(best), lat:(pos.x-p.x)*nx+(pos.z-p.z)*nz, tan:t};
+  const u = bi / N, p = C[bi], t = curve.getTangentAt(u), nx = -t.z, nz = t.x;
+  return { u, dist: Math.sqrt(best), lat: (pos.x - p.x) * nx + (pos.z - p.z) * nz, tan: t };
 }
-function reset(){
-  pl.pos=curve.getPointAt(pl.prog);
-  const t=curve.getTangentAt(pl.prog);
-  pl.yaw=Math.atan2(-t.x,-t.z); pl.spd=0; pl.steer=0; pl.off=0;
-  car.position.copy(pl.pos); car.rotation.y=pl.yaw;
+function reset() {
+  pl.pos = curve.getPointAt(pl.prog);
+  const t = curve.getTangentAt(pl.prog);
+  pl.yaw = Math.atan2(-t.x, -t.z); pl.spd = 0; pl.steer = 0; pl.off = 0;
+  car.position.copy(pl.pos); car.rotation.y = pl.yaw;
 }
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const clock=new THREE.Clock(); let acc=0, toast=0;
-function stepPl(dt){
-  const thr=(keys.w||keys.arrowup||touch.gas)?1:0, brk=(keys.s||keys.arrowdown||touch.brake)?1:0;
-  const l=keys.a||keys.arrowleft||touch.left, r=keys.d||keys.arrowright||touch.right;
-  const si=(r?1:0)-(l?1:0);
-  pl.steer+=(si-pl.steer)*Math.min(1,dt*7.5);
-  const drag=.0024*pl.spd*pl.spd, eng=thr*(24*(1-pl.spd/90));
-  pl.spd=clamp(pl.spd+(eng-brk*38-(keys[' ']?12:0)-drag)*dt, 0, 82);
-  const sa=pl.steer*.38*(1-.4*clamp(pl.spd/82,0,1));
-  pl.yaw+=(-pl.spd/3.1*Math.tan(sa))*dt;
-  pl.pos.x+=-Math.sin(pl.yaw)*pl.spd*dt; pl.pos.z+=-Math.cos(pl.yaw)*pl.spd*dt;
-  const tr=near(pl.pos); pl.prev=pl.prog; pl.prog=tr.u;
-  if(pl.prev>.88 && pl.prog<.12 && pl.spd>4){
-    pl.lap++; if(pl.lap>3){ paused=true; document.querySelector('#status').textContent='Done'; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const clock = new THREE.Clock(); let acc = 0, toast = 0;
+function stepPl(dt) {
+  const thr = (keys.w || keys.arrowup || touch.gas) ? 1 : 0, brk = (keys.s || keys.arrowdown || touch.brake) ? 1 : 0;
+  const l = keys.a || keys.arrowleft || touch.left, r = keys.d || keys.arrowright || touch.right;
+  const si = (r ? 1 : 0) - (l ? 1 : 0);
+  pl.steer += (si - pl.steer) * Math.min(1, dt * 7.5);
+  const drag = 0.0024 * pl.spd * pl.spd, eng = thr * (24 * (1 - pl.spd / 90));
+  pl.spd = clamp(pl.spd + (eng - brk * 38 - (keys[' '] ? 12 : 0) - drag) * dt, 0, 82);
+  const sa = pl.steer * 0.38 * (1 - 0.4 * clamp(pl.spd / 82, 0, 1));
+  pl.yaw += (-pl.spd / 3.1 * Math.tan(sa)) * dt;
+  pl.pos.x += -Math.sin(pl.yaw) * pl.spd * dt; pl.pos.z += -Math.cos(pl.yaw) * pl.spd * dt;
+  const tr = near(pl.pos); pl.prev = pl.prog; pl.prog = tr.u;
+  if (pl.prev > 0.88 && pl.prog < 0.12 && pl.spd > 4) {
+    pl.lap++; if (pl.lap > 3) { paused = true; document.querySelector('#status').textContent = 'Done'; }
   }
-  if(Math.abs(tr.lat)>rHalf-.6){
-    pl.off=Math.min(1,pl.off+dt*1.4);
-    pl.spd=Math.max(0,pl.spd-(8+pl.spd*.1)*dt);
-    const p=curve.getPointAt(tr.u), nx=-tr.tan.z, nz=tr.tan.x;
-    const ex=Math.abs(tr.lat)-(rHalf-.6);
-    pl.pos.x-=nx*Math.sign(tr.lat)*ex*.16; pl.pos.z-=nz*Math.sign(tr.lat)*ex*.16;
-  } else pl.off=Math.max(0,pl.off-dt);
-  if(tr.dist>16){ reset(); document.querySelector('#status').textContent='Recovered'; toast=1; }
-  car.position.set(pl.pos.x,.025,pl.pos.z); car.rotation.y=pl.yaw;
-  for(const w of wheels){ w.piv.rotation.y=w.z>0?-pl.steer*.22:0; w.ty.rotation.x-=pl.spd*dt*1.5; }
+  if (Math.abs(tr.lat) > rHalf - 0.6) {
+    pl.off = Math.min(1, pl.off + dt * 1.4);
+    pl.spd = Math.max(0, pl.spd - (8 + pl.spd * 0.1) * dt);
+    const p = curve.getPointAt(tr.u), nx = -tr.tan.z, nz = tr.tan.x;
+    const ex = Math.abs(tr.lat) - (rHalf - 0.6);
+    pl.pos.x -= nx * Math.sign(tr.lat) * ex * 0.16; pl.pos.z -= nz * Math.sign(tr.lat) * ex * 0.16;
+  } else pl.off = Math.max(0, pl.off - dt);
+  if (tr.dist > 16) { reset(); document.querySelector('#status').textContent = 'Recovered'; toast = 1; }
+  car.position.set(pl.pos.x, 0.025, pl.pos.z); car.rotation.y = pl.yaw;
 }
-function stepAI(ai,dt){
-  const ld=9+ai.spd*.18, tu=(ai.prog+ld/tLen)%1, tg=tp(tu,ai.off);
-  const dx=tg.x-ai.pos.x, dz=tg.z-ai.pos.z, des=Math.atan2(-dx,-dz), err=wrap(des-ai.yaw);
-  ai.steer=clamp(-err*1.4,-1,1);
-  const ah=curve.getTangentAt((ai.prog+.012)%1), hr=curve.getTangentAt(ai.prog);
-  const bend=Math.acos(clamp(hr.dot(ah),-1,1));
-  const ts=clamp(76-bend*90,32,76)*ai.skill;
-  const ac=ai.spd<ts?16:-24; ai.spd=clamp(ai.spd+ac*dt,0,ts);
-  const sa=ai.steer*.34*(1-.32*ai.spd/82); ai.yaw+=(-ai.spd/3.15*Math.tan(sa))*dt;
-  ai.pos.x+=-Math.sin(ai.yaw)*ai.spd*dt; ai.pos.z+=-Math.cos(ai.yaw)*ai.spd*dt;
-  const tr=near(ai.pos); ai.prev=ai.prog; ai.prog=tr.u;
-  if(ai.prev>.88 && ai.prog<.12) ai.lap++;
-  const p=curve.getPointAt(tr.u), t=tr.tan, nx=-t.z, nz=t.x;
-  if(Math.abs(tr.lat)>rHalf-.9){ ai.pos.x-=nx*Math.sign(tr.lat)*.22; ai.pos.z-=nz*Math.sign(tr.lat)*.22; ai.spd*=.99; }
-  if(tr.dist>12){ ai.pos.copy(tp(tr.u,ai.off)); ai.yaw=Math.atan2(-t.x,-t.z); ai.spd*=.6; }
-  ai.mesh.position.set(ai.pos.x,.025,ai.pos.z); ai.mesh.rotation.y=ai.yaw;
+function stepAI(ai, dt) {
+  const ld = 9 + ai.spd * 0.18, tu = (ai.prog + ld / tLen) % 1, tg = tp(tu, ai.off);
+  const dx = tg.x - ai.pos.x, dz = tg.z - ai.pos.z, des = Math.atan2(-dx, -dz), err = wrap(des - ai.yaw);
+  ai.steer = clamp(-err * 1.4, -1, 1);
+  const ah = curve.getTangentAt((ai.prog + 0.012) % 1), hr = curve.getTangentAt(ai.prog);
+  const bend = Math.acos(clamp(hr.dot(ah), -1, 1));
+  const ts = clamp(76 - bend * 90, 32, 76) * ai.skill;
+  const ac = ai.spd < ts ? 16 : -24; ai.spd = clamp(ai.spd + ac * dt, 0, ts);
+  const sa = ai.steer * 0.34 * (1 - 0.32 * ai.spd / 82); ai.yaw += (-ai.spd / 3.15 * Math.tan(sa)) * dt;
+  ai.pos.x += -Math.sin(ai.yaw) * ai.spd * dt; ai.pos.z += -Math.cos(ai.yaw) * ai.spd * dt;
+  const tr = near(ai.pos); ai.prev = ai.prog; ai.prog = tr.u;
+  if (ai.prev > 0.88 && ai.prog < 0.12) ai.lap++;
+  const p = curve.getPointAt(tr.u), t = tr.tan, nx = -t.z, nz = t.x;
+  if (Math.abs(tr.lat) > rHalf - 0.9) { ai.pos.x -= nx * Math.sign(tr.lat) * 0.22; ai.pos.z -= nz * Math.sign(tr.lat) * 0.22; ai.spd *= 0.99; }
+  if (tr.dist > 12) { ai.pos.copy(tp(tr.u, ai.off)); ai.yaw = Math.atan2(-t.x, -t.z); ai.spd *= 0.6; }
+  ai.mesh.position.set(ai.pos.x, 0.025, ai.pos.z); ai.mesh.rotation.y = ai.yaw;
 }
-function frame(){
+function frame() {
   requestAnimationFrame(frame);
-  const dt=Math.min(clock.getDelta(),.05);
-  if(!paused){
-    acc+=dt; const fix=1/80; let n=0;
-    while(acc>=fix && n++<4){ stepPl(fix); for(const a of ais) stepAI(a,fix); acc-=fix; }
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!paused && carTemplate) {
+    acc += dt; const fix = 1 / 80; let n = 0;
+    while (acc >= fix && n++ < 4) { stepPl(fix); for (const a of ais) stepAI(a, fix); acc -= fix; }
   }
-  const rp=rain.geometry.attributes.position.array;
-  for(let i=0;i<rN;i++){
-    rp[i*3+1]-=rV[i]*1.3;
-    if(rp[i*3+1]<-1){ rp[i*3+1]=70+Math.random()*8; rp[i*3]=(Math.random()-.5)*200; rp[i*3+2]=(Math.random()-.5)*200; }
+  const rp = rain.geometry.attributes.position.array;
+  for (let i = 0; i < rN; i++) {
+    rp[i * 3 + 1] -= rV[i] * 1.3;
+    if (rp[i * 3 + 1] < -1) { rp[i * 3 + 1] = 70 + Math.random() * 8; rp[i * 3] = (Math.random() - 0.5) * 200; rp[i * 3 + 2] = (Math.random() - 0.5) * 200; }
   }
-  rain.geometry.attributes.position.needsUpdate=true;
+  rain.geometry.attributes.position.needsUpdate = true;
 
-  const p=pl.pos; let des, look;
-  if(cam===0){ des=new THREE.Vector3(0,3.8,8.2); look=new THREE.Vector3(0,.6,-2.8); }
-  else if(cam===1){ des=new THREE.Vector3(0,1.8,4.4); look=new THREE.Vector3(0,.6,-4.5); }
-  else { des=new THREE.Vector3(0,1.15,-.1); look=new THREE.Vector3(0,1.05,-7); }
-  des.applyAxisAngle(new THREE.Vector3(0,1,0), pl.yaw).add(p);
-  look.applyAxisAngle(new THREE.Vector3(0,1,0), pl.yaw).add(p);
-  camera.position.lerp(des,.15); camera.lookAt(look);
+  const p = pl.pos; let des, look;
+  if (cam === 0) { des = new THREE.Vector3(0, 3.8, 8.2); look = new THREE.Vector3(0, 0.6, -2.8); }
+  else if (cam === 1) { des = new THREE.Vector3(0, 1.8, 4.4); look = new THREE.Vector3(0, 0.6, -4.5); }
+  else { des = new THREE.Vector3(0, 1.15, -0.1); look = new THREE.Vector3(0, 1.05, -7); }
+  des.applyAxisAngle(new THREE.Vector3(0, 1, 0), pl.yaw).add(p);
+  look.applyAxisAngle(new THREE.Vector3(0, 1, 0), pl.yaw).add(p);
+  camera.position.lerp(des, 0.15); camera.lookAt(look);
 
-  const ord=[{prog:pl.prog,lap:pl.lap,me:true}, ...ais.map(a=>({prog:a.prog,lap:a.lap}))].sort((a,b)=>(b.lap+b.prog)-(a.lap+a.prog));
-  const place=ord.findIndex(x=>x.me)+1;
-  document.querySelector('#position').textContent=`P${place}`;
-  document.querySelector('#speed').textContent=String(Math.round(pl.spd*3.6)).padStart(3,'0');
-  document.querySelector('#rpm').style.width=(16+(pl.spd/82)*70)+'%';
-  document.querySelector('#gear').textContent=String(Math.max(1,Math.min(6,Math.floor(pl.spd/13)+1)));
-  document.querySelector('#lap').textContent=Math.min(pl.lap,3)+'/3';
-  if(toast>0) toast-=dt;
-  else if(pl.off>.2) document.querySelector('#status').textContent='Off';
-  else document.querySelector('#status').textContent=paused?'Paused':'Practice';
+  const ord = [{ prog: pl.prog, lap: pl.lap, me: true }, ...ais.map(a => ({ prog: a.prog, lap: a.lap }))].sort((a, b) => (b.lap + b.prog) - (a.lap + a.prog));
+  const place = ord.findIndex(x => x.me) + 1;
+  document.querySelector('#position').textContent = `P${place}`;
+  document.querySelector('#speed').textContent = String(Math.round(pl.spd * 3.6)).padStart(3, '0');
+  document.querySelector('#rpm').style.width = (16 + (pl.spd / 82) * 70) + '%';
+  document.querySelector('#gear').textContent = String(Math.max(1, Math.min(6, Math.floor(pl.spd / 13) + 1)));
+  document.querySelector('#lap').textContent = Math.min(pl.lap, 3) + '/3';
+  if (toast > 0) toast -= dt;
+  else if (pl.off > 0.2) document.querySelector('#status').textContent = 'Off';
+  else if (carTemplate) document.querySelector('#status').textContent = paused ? 'Paused' : 'Practice';
 
   renderer.render(scene, camera);
 }
 frame();
-addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 </script>
 </body>
 </html>
