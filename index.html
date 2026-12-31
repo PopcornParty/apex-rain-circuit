@@ -262,7 +262,7 @@ function spawnCars() {
     scene.add(aiGroup);
     const off = ((i % 3) - 1) * 1.5, pr = startU - (Math.floor(i / 3) + 1) * 0.012;
     const pos = tp(pr, off), tn = curve.getTangentAt((pr + 1) % 1);
-    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 0, off, skill: 0.82 + (i % 3) * 0.04, finished: false, finishTime: null });
+    ais.push({ mesh: aiGroup, pos, yaw: Math.atan2(-tn.x, -tn.z), spd: 0, steer: 0, prog: (pr + 1) % 1, prev: (pr + 1) % 1, lap: 1, off, skill: 0.82 + (i % 3) * 0.04, finished: false, finishTime: null });
   }
   car.position.copy(pl.pos); car.position.y = 0.05; car.rotation.y = pl.yaw;
   raceAction.disabled = false;
@@ -306,13 +306,22 @@ document.querySelectorAll('.touchbtn').forEach(b => {
 });
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const raceOverlay = document.querySelector('#raceOverlay'), raceTitle = document.querySelector('#raceTitle'), raceCopy = document.querySelector('#raceCopy'), raceTime = document.querySelector('#raceTime'), resultLine = document.querySelector('#resultLine'), raceAction = document.querySelector('#raceAction'), pauseAction = document.querySelector('#pauseAction');
+function clearDrivingInput() {
+  for (const k in keys) keys[k] = false;
+  for (const k in touch) touch[k] = false;
+  document.querySelectorAll('.touchbtn').forEach(b => b.classList.remove('active'));
+}
 function setPaused(value) {
   paused = !!value;
+  if (paused) clearDrivingInput();
   pauseAction.textContent = paused ? 'RESUME' : 'PAUSE';
   document.querySelector('#status').textContent = paused ? 'Paused · tap Resume' : (racePhase === 'countdown' ? 'Get ready…' : 'Racing');
 }
 pauseAction.addEventListener('click', () => {
   if (racePhase === 'countdown' || racePhase === 'racing') setPaused(!paused);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && (racePhase === 'countdown' || racePhase === 'racing')) setPaused(true);
 });
 function showRacePanel(title, copy, button, time = '', result = '') {
   raceOverlay.style.display = 'grid'; raceTitle.textContent = title; raceCopy.textContent = copy;
@@ -326,7 +335,7 @@ function resetRacePositions() {
   car.position.copy(pl.pos); car.position.y = 0.05; car.rotation.y = pl.yaw;
   ais.forEach((a, i) => {
     const pr = (startU - (Math.floor(i / 3) + 1) * 0.012 + 1) % 1, off = ((i % 3) - 1) * 1.5, p = tp(pr, off), t = curve.getTangentAt(pr);
-    a.pos.copy(p); a.prog = pr; a.prev = pr; a.lap = 0; a.spd = 0; a.steer = 0; a.off = off; a.yaw = Math.atan2(-t.x, -t.z); a.finished = false; a.finishTime = null;
+    a.pos.copy(p); a.prog = pr; a.prev = pr; a.lap = 1; a.spd = 0; a.steer = 0; a.off = off; a.yaw = Math.atan2(-t.x, -t.z); a.finished = false; a.finishTime = null;
     a.mesh.position.set(p.x, 0.05, p.z); a.mesh.rotation.y = a.yaw;
   });
 }
@@ -354,7 +363,6 @@ function onStart(e) {
   if (racePhase === 'grid' || racePhase === 'finished') startRace();
 }
 raceAction.addEventListener('click', onStart);
-raceAction.addEventListener('pointerup', onStart);
 function near(pos, hintU) {
   let best = 1e9, bi = 0;
   const samples = 48;
@@ -367,7 +375,8 @@ function near(pos, hintU) {
   return bi;
 }
 function raceDistance(a) {
-  return (a.lap + a.prog) * tLen;
+  // All cars start on lap 1; AI grid positions behind the line have negative distance.
+  return (a.lap - 1) + (a.prog - startU);
 }
 function stepPl(dt) {
   const gas = keys['w'] || keys['arrowup'] || touch.gas ? 1 : 0;
@@ -425,10 +434,18 @@ function stepAI(a, dt) {
   a.prev = a.prog;
   a.prog = u;
   if (a.prog < a.prev - 0.5) a.lap++;
-  if (a.lap >= 3) { a.finished = true; a.finishTime = raceElapsed; }
+  if (a.lap >= 4) { a.finished = true; a.finishTime = raceElapsed; a.spd = 0; }
   a.mesh.position.set(a.pos.x, 0.05, a.pos.z); a.mesh.rotation.y = a.yaw;
 }
-function reset() { resetRacePositions(); }
+function reset() {
+  const u = pl.prog;
+  pl.pos = curve.getPointAt(u);
+  const t = curve.getTangentAt(u);
+  pl.yaw = Math.atan2(-t.x, -t.z);
+  pl.spd = 0; pl.steer = 0; pl.off = 0; pl.lateral = 0;
+  car.position.set(pl.pos.x, 0.05, pl.pos.z);
+  car.rotation.y = pl.yaw;
+}
 let acc = 0, toast = 0;
 function frame() {
   requestAnimationFrame(frame);
