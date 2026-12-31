@@ -44,7 +44,7 @@
 </div>
 <div id="help">W/↑ gas · S/↓ brake<br>A/D steer · C cam<br>R reset · Esc pause</div>
 <div id="bottom"><div><div class="unit">SPEED</div><div><span id="speed">000</span> <span class="unit">KM/H</span></div></div><div id="gear">1</div><div><div class="unit">RPM</div><div class="dash"><i id="rpm"></i></div></div></div>
-<div id="status">Loading car…</div>
+<div id="status">Loading…</div>
 <div id="raceOverlay"><div id="raceCard"><div id="raceEyebrow">APEX RAIN CIRCUIT</div><div id="raceTitle">READY TO RACE?</div><p id="raceCopy">11 AI opponents · 3 laps · Wet conditions<br>Get ready on the starting grid.</p><div id="raceTime" style="display:none"></div><div id="resultLine" style="display:none"></div><button id="raceAction" type="button">START RACE</button></div></div>
 <div id="touch"><div class="pad"><button class="touchbtn" type="button" data-key="left" aria-label="Steer left">LEFT</button><button class="touchbtn" type="button" data-key="right" aria-label="Steer right">RIGHT</button></div><div class="pad"><button class="touchbtn brake" type="button" data-key="brake" aria-label="Brake">BRAKE</button><button class="touchbtn gas" type="button" data-key="gas" aria-label="Accelerate">GO</button></div></div>
 <div id="credit">Car: vinish.dev (CC BY 4.0)</div>
@@ -152,26 +152,56 @@ for(let i=0;i<38;i++){
   cr.position.set(x,4.2,z); cr.castShadow=true; scene.add(cr);
 }
 
-let carTemplate = null;
+function makeFallbackCar() {
+  const g = new THREE.Group();
+  const body = mat(0xd92332, 0.3, 0.5), dark = mat(0x101820, 0.4, 0.2), rubber = mat(0x090b0e, 0.9);
+  const add = (geo, m, x, y, z) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x,y,z); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh; };
+  add(new THREE.BoxGeometry(1.4,0.22,2.6), body, 0,0.34,0);
+  add(new THREE.BoxGeometry(0.46,0.18,1.9), body, 0,0.46,-0.3);
+  add(new THREE.ConeGeometry(0.4,1.4,4), body, 0,0.34,-1.7).rotation.x = -Math.PI/2;
+  add(new THREE.BoxGeometry(1.9,0.1,0.2), dark, 0,0.6,1.2);
+  add(new THREE.BoxGeometry(1.8,0.1,0.18), body, 0,0.78,1.1);
+  for (const x of [-0.8,0.8]) for (const z of [-0.85,0.9]) {
+    const w = add(new THREE.CylinderGeometry(0.32,0.32,0.2,16), rubber, x,0.3,z);
+    w.rotation.z = Math.PI/2;
+  }
+  return g;
+}
+
+let carTemplate = null, carsSpawned = false;
 const loader = new GLTFLoader();
-loader.load('https://models.vinish.dev/racing/formula-racer.glb', (gltf) => {
+const loadTimeout = setTimeout(() => {
+  if (!carsSpawned) {
+    console.warn('Car model timeout; using fallback');
+    carTemplate = makeFallbackCar();
+    document.querySelector('#status').textContent = 'Ready (fallback)';
+    spawnCars();
+  }
+}, 6000);
+loader.load('./assets/formula-racer.glb', (gltf) => {
+  clearTimeout(loadTimeout);
+  if (carsSpawned) return;
   carTemplate = gltf.scene;
-  carTemplate.traverse(o => {
-    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
-  });
+  carTemplate.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   carTemplate.scale.setScalar(0.95);
   carTemplate.rotation.y = 0;
   document.querySelector('#status').textContent = 'Ready';
   spawnCars();
 }, undefined, (err) => {
-  document.querySelector('#status').textContent = 'Car load failed';
-  console.error(err);
+  clearTimeout(loadTimeout);
+  console.error('Car load failed:', err);
+  if (!carsSpawned) {
+    carTemplate = makeFallbackCar();
+    document.querySelector('#status').textContent = 'Ready (fallback)';
+    spawnCars();
+  }
 });
 
 const car = new THREE.Group(); scene.add(car);
 const ais = [];
 function spawnCars() {
-  if (!carTemplate) return;
+  if (!carTemplate || carsSpawned) return;
+  carsSpawned = true;
   const pModel = carTemplate.clone();
   car.add(pModel);
   const cols = [0x1648a0, 0xe0e2e8, 0xd09018, 0x542888, 0x106858, 0xb83048, 0x1a8a40, 0xc06020, 0x404860, 0x802040, 0x208080];
