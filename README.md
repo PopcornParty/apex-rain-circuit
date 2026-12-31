@@ -1,36 +1,27 @@
 # APEX RAIN CIRCUIT
 
-Premium Formula-style racing simulator built with Three.js / WebGL.
+Playable Formula-style racing simulator built with Three.js.
 
-## Play
-Open `index.html` in a modern browser (or use the GitHub Pages live link once enabled).
+## Live
+https://popcornparty.github.io/apex-rain-circuit/
 
-## Features
-- Closed Catmull-Rom circuit with asphalt, kerbs, barriers, hills and trees
-- Formula-style player car + 11 AI opponents
-- Independent world-space vehicle physics (throttle, brake, steering, drag)
-- Off-track detection and recovery
-- AI waypoint steering and separation
-- Chase / follow / cockpit cameras
-- HUD with speed, gear, RPM, position and lap
-- Keyboard + touch controls
-- Rain particle system + tyre spray
-- Camera-facing asset billboards
-- Advanced lighting, soft shadows, reflective materials
-- UnrealBloomPass post-processing
-- More detailed car geometry (side pods, layered wings, airbox, halo, exhausts, bargeboards)
+## Features (current build)
+- Closed circuit with asphalt, kerbs, barriers, hills and trees
+- Formula-style player car + AI opponents
+- Stable world-space physics (throttle, brake, steering, drag, off-track recovery)
+- Chase / close / cockpit cameras
+- Rain particles
+- HUD (speed, gear, RPM, position, lap)
+- Keyboard + mobile touch controls
+- Soft shadows and ACES tone mapping
 
 ## Controls
-- W / ↑ throttle
-- S / ↓ brake
-- A / D or ← / → steer
-- Space handbrake
-- C cycle camera
-- R reset
-- Escape pause
+- W / ↑ or GAS: throttle
+- S / ↓ or BRK: brake
+- A / D or ◀ / ▶: steer
+- C: cycle camera
+- R: reset
+- Escape: pause
 
-## Assets
-The `assets/` folder is intended for the 3D concept renders used as billboards. Upload the JPG previews there for full visual effect.
-
-## Run locally
-Just open `index.html`. Three.js is loaded from CDN so an internet connection is required on first load.
+## Notes
+This is a solid playable prototype. Full commercial-level graphics, advanced physics, audio, menus and customisation require additional assets and development beyond pure procedural Three.js geometry.
